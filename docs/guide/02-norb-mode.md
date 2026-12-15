@@ -1,6 +1,6 @@
 # Route work through `/norb-mode`
 
-`/norb-mode` is the front door. You give it a goal, it matches one of twenty-two playbooks, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+`/norb-mode` is the opt-in front door for non-trivial work. You give it a goal, it matches one of twenty-eight playbooks across engineering, writing, video, design, marketing, and entrepreneurship, and opens the supporting skills only when the task genuinely needs them. In this page you learn what a good prompt looks like, and how little of one you actually need.
 
 
 ## What happens to your prompt
@@ -24,7 +24,7 @@ flowchart TD
     J --> K
 ```
 
-The diagram shows the common routes. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR or stack to merge-ready, shipping a verified stack, running a PR queue or a stack on autopilot, session pickup, pausing safely, multi-phase plans, and worktree cleanup. The [playbook directory](../../skills/norb-mode/playbooks/) has the full set.
+The diagram shows the common engineering routes. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, release cuts, writing articles, video production, design and UI craft, marketing campaigns, venture bets, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR or stack to merge-ready, shipping a verified stack, running a PR queue or a stack on autopilot, session pickup, pausing safely, multi-phase plans, and worktree cleanup. The [playbook directory](../../skills/norb-mode/playbooks/) has the full set.
 
 ## Say the goal, not the ceremony
 
@@ -34,7 +34,7 @@ You don't write a spec. You say what's wrong or what you want, plus anything you
 /norb-mode users get two notifications after a retry. repro first, then fix and verify.
 ```
 
-That's a Bug fix prompt. "repro first" is a real constraint, not politeness, and the playbook honors it. Watch the todo list fill with the Bug fix steps.
+That's a Bug fix prompt. "repro first" is a real constraint, not politeness, and the playbook honors it by proving the bug on the real surface before editing.
 
 ## What goes in a prompt
 
@@ -97,7 +97,7 @@ continue
 keep going until done
 ```
 
-Short works because the playbook holds the structure, and a Custom Mode keeps `/norb-mode` in context on every turn. [Set up nstack](./01-setup.md#run-your-first-task) shows how to start one. Your words carry the intent, and the skill carries the rigor.
+Short works because `/norb-mode` stays active for the task once you opt in, and the playbook holds the goal and completion criteria. Your words carry the intent, and the playbook carries the structure without loading unconditionally on trivial chats.
 
 ## Switch tasks with "new task"
 
@@ -109,11 +109,9 @@ A long chat accumulates context from the last task. When you change subjects, sa
 
 "new task" tells `/norb-mode` to re-match rather than continue the prior playbook. "don't change any code yet" pins this one to Investigation. Without those two phrases, a mode mid-Feature tends to treat your question as the next feature step.
 
-## Give parallel work its own machine
+## Isolate parallel work with git worktrees
 
-If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. The cleanest isolation is a [cloud subagent](https://cursor.com/docs/subagents#cloud-subagents). Each one gets its own VM and branch, so it can install dependencies, run your app, and record video of the result without touching your machine. Type `/in-cloud` before the task, or ask the parent chat to hand work to cloud subagents.
-
-When the work has to stay local, ask for a worktree up front:
+If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. Ask for a fresh git worktree up front whenever two branches or runs overlap:
 
 ```text
 /norb-mode new task. branch off <base> in a fresh worktree, then port the parser change there.

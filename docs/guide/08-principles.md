@@ -1,6 +1,6 @@
 # Steer with principle names
 
-nstack ships 24 principles as individual skills. `/norb-mode` reads their index at the start of every multi-step task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed.
+nstack ships 26 principles as individual skills. `/norb-mode` keeps their index handy for non-trivial work and reads the full leaf skill only when a real decision triggers it. You do not need to recite principle names on routine turns.
 
 You don't invoke principles. You use their names to steer. Each name points at a complete rule the agent has already read, so one phrase redirects the work more precisely than a paragraph of instructions.
 
@@ -24,9 +24,9 @@ Say two parallel attempts are about to write to the same branch:
 separate before serializing shared state. give each attempt its own worktree, no locks.
 ```
 
-Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
+Each phrase lands because the rule behind it is specific. You steer the decision without spending paragraphs re-explaining the engineering or editorial standard.
 
-## The 24, briefly
+## The 26, briefly
 
 The core principles decide how much to build and when to rethink the design:
 
@@ -57,6 +57,8 @@ The verification principles define what counts as proof:
 - [Sequence Work into Verifiable Units](../../skills/principle-sequence-verifiable-units/SKILL.md) ends each small unit in a check before starting the next.
 - [Test Behavior, Not Implementation](../../skills/principle-test-behavior-not-implementation/SKILL.md) asserts what the code's users can observe, so a test fails when that behavior breaks and survives a change to the internals.
 - [Explain the Number](../../skills/principle-explain-the-number/SKILL.md) names what limits a measured number and rules out that it measured something else, before anyone trusts or reports it. [`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) turns it into seven questions you answer from real runs.
+- [Truth Bank Only](../../skills/principle-truth-bank-only/SKILL.md) grounds every shipped external claim in verified first-party proof, and records unverified ideas separately as work to make true.
+- [Separate Create and Publish](../../skills/principle-separate-create-and-publish/SKILL.md) keeps drafting, rendering, and verification separate from irreversible external publishing, releases, and spend.
 
 The delegation principles keep parallel work sane:
 

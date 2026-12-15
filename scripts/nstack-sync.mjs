@@ -124,10 +124,24 @@ function resolvePackSkills(pack, stateDir) {
     for (const e of pack.entries) {
       if (e.expose === "workspace-only") continue;
       const src = expandHome(e.path);
+      const skillFile = join(src, "SKILL.md");
+      if (!existsSync(skillFile)) {
+        if (!pack.optional) {
+          console.warn(`WARN [${pack.id}] missing skill source ${src}`);
+        }
+        continue;
+      }
       const name = e.name ?? src.split("/").pop();
       const targetName = pack.rename?.[name] ?? name;
-      const isTier1 = e.dmi === false || (pack.tier1 ?? []).includes(targetName) || (pack.tier1 ?? []).includes(name);
-      resolved.push({ name, targetName, src, isTier1, needsShim: false });
+      const isTier1 =
+        e.dmi === false ||
+        (pack.tier1 ?? []).includes(targetName) ||
+        (pack.tier1 ?? []).includes(name) ||
+        (e.dmi === undefined && pack.defaultDmi === false);
+      const rawText = readFileSync(skillFile, "utf8");
+      const rawHasDmi = /^disable-model-invocation:\s*true\b/m.test(rawText);
+      const needsShim = targetName !== name || (!isTier1 && !rawHasDmi);
+      resolved.push({ name, targetName, src, isTier1, needsShim });
     }
     return resolved;
   }
@@ -170,8 +184,8 @@ function cmdRender(opts) {
   let renderedCount = 0;
   for (const pack of cfg.packs ?? []) {
     const entries = resolvePackSkills(pack, opts.stateDir);
-    const packUsesShims = entries.some((e) => e.needsShim);
-    if (!packUsesShims) continue;
+    const shimmedEntries = entries.filter((e) => e.needsShim);
+    if (shimmedEntries.length === 0) continue;
 
     const packShimRoot = join(shimsRoot, pack.id);
     if (!opts.dryRun) {
@@ -182,7 +196,7 @@ function cmdRender(opts) {
       mkdirSync(packShimRoot, { recursive: true });
     }
 
-    for (const entry of entries) {
+    for (const entry of shimmedEntries) {
       const dst = join(packShimRoot, entry.targetName);
       renderedCount++;
       if (opts.dryRun) {
@@ -253,8 +267,16 @@ function cmdApply(opts) {
   }
 
   const ledgerPath = join(opts.stateDir, "managed-links.json");
-  const prevLedger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, "utf8")) : { harnesses: {} };
-  const nextLedger = { updatedAt: new Date().toISOString(), config: path, harnesses: {} };
+  const prevLedger = existsSync(ledgerPath)
+    ? JSON.parse(readFileSync(ledgerPath, "utf8"))
+    : { harnesses: {}, agents: {}, models: {} };
+  const nextLedger = {
+    updatedAt: new Date().toISOString(),
+    config: path,
+    harnesses: {},
+    agents: {},
+    models: {},
+  };
 
   for (const [hName, hCfg] of Object.entries(cfg.harnesses ?? {})) {
     if (!hCfg.enabled) continue;
@@ -265,8 +287,12 @@ function cmdApply(opts) {
 
     for (const [slug, info] of desired) {
       if (tier1Only && !info.isTier1) continue;
-      if (!existsSync(info.target)) continue;
+      if (!existsSync(info.target)) {
+        console.warn(`WARN [${hName}] missing target ${info.target} (run nstack-sync render first?)`);
+        continue;
+      }
       const linkPath = join(skillsDir, slug);
+      if (resolve(linkPath) === resolve(info.target)) continue;
       managed.push(slug);
       if (opts.dryRun) {
         console.log(`  [${hName}] ${linkPath} -> ${info.target}`);
@@ -296,6 +322,88 @@ function cmdApply(opts) {
       }
     }
     nextLedger.harnesses[hName] = managed.sort();
+
+    // Sync harness agent definitions from REPO_AGENTS when configured
+    if (hCfg.agentsDir && existsSync(REPO_AGENTS)) {
+      const agentsDir = expandHome(hCfg.agentsDir);
+      const managedAgents = [];
+      if (!opts.dryRun) mkdirSync(agentsDir, { recursive: true });
+
+      for (const file of readdirSync(REPO_AGENTS).sort()) {
+        if (!file.endsWith(".md")) continue;
+        const src = join(REPO_AGENTS, file);
+        const dst = join(agentsDir, file);
+        managedAgents.push(file);
+        if (opts.dryRun) {
+          console.log(`  [${hName}:agent] ${dst} -> ${src}`);
+          continue;
+        }
+        const st = lstatSafe(dst);
+        if (st) {
+          if (st.isSymbolicLink()) {
+            if (readlinkSync(dst) === src) continue;
+            rmSync(dst);
+          } else {
+            console.warn(`WARN [${hName}:agent] skipping non-symlink existing path ${dst}`);
+            continue;
+          }
+        }
+        symlinkSync(src, dst);
+      }
+
+      const prevAgents = prevLedger.agents?.[hName] ?? [];
+      for (const oldAgent of prevAgents) {
+        if (managedAgents.includes(oldAgent)) continue;
+        const oldPath = join(agentsDir, oldAgent);
+        if (lstatSafe(oldPath)?.isSymbolicLink()) {
+          if (opts.dryRun) console.log(`  [${hName}:agent] prune ${oldPath}`);
+          else rmSync(oldPath);
+        }
+      }
+      nextLedger.agents[hName] = managedAgents.sort();
+    }
+
+    // Sync shared nstack-models.md to harness modelsTarget when configured
+    if (hCfg.modelsTarget) {
+      const modelsSrc = join(opts.stateDir, "nstack-models.md");
+      const modelsDst = expandHome(hCfg.modelsTarget);
+      if (!existsSync(modelsSrc)) {
+        console.log(`NOTE [${hName}:models] skipping ${modelsDst} (${modelsSrc} not found)`);
+      } else if (modelsDst.endsWith(".mdc")) {
+        if (opts.dryRun) {
+          console.log(`  [${hName}:models] render ${modelsDst} <- ${modelsSrc}`);
+        } else {
+          mkdirSync(dirname(modelsDst), { recursive: true });
+          const st = lstatSafe(modelsDst);
+          if (st?.isSymbolicLink()) rmSync(modelsDst);
+          const raw = readFileSync(modelsSrc, "utf8");
+          const body = raw.startsWith("---\n")
+            ? raw
+            : `---\ndescription: nstack model roles, reasoning budget, and multi-harness spawn table\nalwaysApply: true\n---\n\n${raw}`;
+          writeFileSync(modelsDst, body, "utf8");
+        }
+        nextLedger.models[hName] = { target: modelsDst, mode: "mdc" };
+      } else {
+        if (opts.dryRun) {
+          console.log(`  [${hName}:models] ${modelsDst} -> ${modelsSrc}`);
+        } else {
+          mkdirSync(dirname(modelsDst), { recursive: true });
+          const st = lstatSafe(modelsDst);
+          let writeLink = true;
+          if (st) {
+            if (st.isSymbolicLink()) {
+              if (readlinkSync(modelsDst) === modelsSrc) writeLink = false;
+              else rmSync(modelsDst);
+            } else {
+              console.warn(`WARN [${hName}:models] skipping non-symlink existing path ${modelsDst}`);
+              writeLink = false;
+            }
+          }
+          if (writeLink) symlinkSync(modelsSrc, modelsDst);
+        }
+        nextLedger.models[hName] = { target: modelsDst, mode: "symlink" };
+      }
+    }
   }
 
   if (!opts.dryRun) {
@@ -375,6 +483,28 @@ function cmdDoctor(opts) {
         } else {
           seen.set(name, d);
         }
+      }
+    }
+    if (hCfg.agentsDir) {
+      const agentsDir = expandHome(hCfg.agentsDir);
+      if (existsSync(agentsDir)) {
+        for (const name of readdirSync(agentsDir).sort()) {
+          if (name.startsWith(".")) continue;
+          const p = join(agentsDir, name);
+          const st = lstatSafe(p);
+          if (st?.isSymbolicLink() && !existsSync(p)) {
+            console.log(`FAIL [${hName}:agent] broken symlink: ${p} -> ${readlinkSync(p)}`);
+            issues++;
+          }
+        }
+      }
+    }
+    if (hCfg.modelsTarget) {
+      const modelsDst = expandHome(hCfg.modelsTarget);
+      const st = lstatSafe(modelsDst);
+      if (st?.isSymbolicLink() && !existsSync(modelsDst)) {
+        console.log(`FAIL [${hName}:models] broken symlink: ${modelsDst} -> ${readlinkSync(modelsDst)}`);
+        issues++;
       }
     }
   }
