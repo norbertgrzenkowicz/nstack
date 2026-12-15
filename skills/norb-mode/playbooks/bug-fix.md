@@ -10,6 +10,7 @@
 - Narrow the cause scientifically: form candidate hypotheses (seeded with `why` for regression history), shrink the repro case (delta-minimize), and run single-variable probes (tagging temporary debug logs `[DEBUG-<id>]` so none survive cleanup). Discard any hypothesis refuted by runtime evidence.
 - Keep focused diagnosis and fixing in one context. Delegate with the `bug-fix` role (or `hardest tasks` for deep races) only when parallel probes or isolation help. Run `architect` if the fix reshapes a boundary.
 - When a cheap local test seam exists, add a failing regression test before the fix (see `tdd`). Skip adding a brittle test when harness cost outweighs value, and rely on the executable reproduction instead.
+- For stateful or race-condition repros, capture the failure as a `tear` model or property test (`../../tear/SKILL.md`), verify deterministic replay with `--replay <token> --twice`, and pin the regression.
 
 **Completion criteria.**
 - The original reproduction passes on the same target where it failed, temporary `[DEBUG-*]` instrumentation is removed, and failing-before plus passing-after output is captured verbatim.

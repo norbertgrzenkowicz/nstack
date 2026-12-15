@@ -34,7 +34,7 @@ Read docs directly from `~/Projects/nstack/` (`~/Projects/nstack/README.md`, `~/
 ### Engineering and release engineering
 - Understand code or history: [`/how`](../how/SKILL.md), [`/why`](../why/SKILL.md), [`/blast-radius`](../blast-radius/SKILL.md).
 - Design deep modules and domain models: [`/architect`](../architect/SKILL.md), [`/codebase-design`](../codebase-design/SKILL.md), [`/domain-modeling`](../domain-modeling/SKILL.md), [`/improve-codebase-architecture`](../improve-codebase-architecture/SKILL.md), [`/typescript-best-practices`](../typescript-best-practices/SKILL.md).
-- Testing, verification, formal methods, and setup wizards: [`/tdd`](../tdd/SKILL.md), [`/benchmark-checklist`](../benchmark-checklist/SKILL.md), [`/no-comments`](../no-comments/SKILL.md), [`/create-verification-skill`](../create-verification-skill/SKILL.md), [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md), [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md), [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md), [`/statechart`](../statechart/SKILL.md), [`/wizard`](../wizard/SKILL.md).
+- Testing, verification, formal methods, and setup wizards: [`/tdd`](../tdd/SKILL.md), [`/tear`](../tear/SKILL.md), [`/benchmark-checklist`](../benchmark-checklist/SKILL.md), [`/no-comments`](../no-comments/SKILL.md), [`/create-verification-skill`](../create-verification-skill/SKILL.md), [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md), [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md), [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md), [`/statechart`](../statechart/SKILL.md), [`/wizard`](../wizard/SKILL.md).
 - Playbooks via `/norb-mode`: `feature`, `bug-fix`, `refactoring`, `perf-issue`, `runtime-forensics`, `trace-forensics`, `release-cut`, `opening-a-pr`, `babysit`, `shipping`, `autopilot-full`, `autopilot-stack`, `worktree-cleanup`.
 - External tools (`packs.json`): `rex`, `rexviz`, `terminal-browser`, `hypruse`, `omarchy`, `omarchy-app`, `diagnose-crash`.
 
@@ -63,6 +63,7 @@ Read docs directly from `~/Projects/nstack/` (`~/Projects/nstack/README.md`, `~/
 
 - `/teach` explains a codebase or system plainly in one session. `/tutor` runs a multi-session workspace with HTML lessons and quizzes.
 - `/statechart` checks TLA+ and Lean 4 formal models. External `state-machine` renders React or web component UI states (`loading`, `empty`, `error`) in a browser.
+- `/tdd` writes vertical-slice unit tests, `/tear` writes property and deterministic model tests on real code, and `/statechart` builds TLA+ and Lean 4 formal design models.
 - `/reflect` edits agent skills. `/correct` encodes code architecture, type, lint, or test guardrails. External `learn-taste` curates project `DESIGN.md` rules.
 - `playbooks/prototype.md` handles empirical forks and logic demos (`references/logic-prototype.md`). External `emil-prototype` explores interactive UI motion variants; `variant` explores in-page layout and typography variants.
 - External `build-design` builds new UI from Figma or images onto existing tokens. `playbooks/visual-parity.md` enforces zero-pixel-diff code-to-code migration.

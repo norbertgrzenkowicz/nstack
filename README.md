@@ -67,7 +67,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [Marketing and growth campaign](./skills/norb-mode/playbooks/marketing-campaign.md)
 - [Venture bet](./skills/norb-mode/playbooks/venture-bet.md)
 
-## Skills (74: 48 commands and 26 principles)
+## Skills (75: 49 commands and 26 principles)
 
 ### Core workflow, alignment, and meta (20)
 - [`norb-mode`](./skills/norb-mode/SKILL.md)
@@ -91,7 +91,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`show-me-your-work`](./skills/show-me-your-work/SKILL.md)
 - [`reflect`](./skills/reflect/SKILL.md)
 
-### Engineering, architecture, and formal verification (19)
+### Engineering, architecture, and formal verification (20)
 - [`how`](./skills/how/SKILL.md)
 - [`why`](./skills/why/SKILL.md)
 - [`architect`](./skills/architect/SKILL.md)
@@ -101,6 +101,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`blast-radius`](./skills/blast-radius/SKILL.md)
 - [`benchmark-checklist`](./skills/benchmark-checklist/SKILL.md)
 - [`tdd`](./skills/tdd/SKILL.md)
+- [`tear`](./skills/tear/SKILL.md)
 - [`no-comments`](./skills/no-comments/SKILL.md)
 - [`no-prose`](./skills/no-prose/SKILL.md)
 - [`correct`](./skills/correct/SKILL.md)

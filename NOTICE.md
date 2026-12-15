@@ -11,6 +11,12 @@
 
 ## Vendored MIT components
 
+- **anomalyco/tear** by Anomaly
+  - Repository: `https://github.com/anomalyco/tear`
+  - Upstream commit: `86a1528ad6c895945787f10aef2d164fb58bf18c` (`@anomaly/tear@0.3.1`)
+  - License: MIT License, Copyright (c) 2026 Anomaly
+  - Adopted skill: `skills/tear/SKILL.md` and testing integration
+
 - **mattpocock/skills** by Matt Pocock
   - Repository: `https://github.com/mattpocock/skills`
   - Upstream commit: `dc4eb4d7` (`v1.3.2`)

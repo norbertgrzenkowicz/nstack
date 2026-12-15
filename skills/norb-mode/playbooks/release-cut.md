@@ -7,7 +7,7 @@
 ## Guidance
 
 - **Map blast radius over the exact commit range.** Run [`../../blast-radius/SKILL.md`](../../blast-radius/SKILL.md) across `<last-tag>..HEAD` to surface schema migrations, breaking API or CLI flag changes, config format shifts, and dependency updates.
-- **Run deterministic pre-flight checks.** Verify a clean build, full test suite, lockfile integrity, and target-specific packaging checks:
+- **Run deterministic pre-flight checks.** Verify a clean build, full test suite, lockfile integrity, target-specific packaging checks, and `tear test` when present in the repo:
   - Web and services: migration up and backward-compatibility check, env var audit, build artifact check.
   - Mobile apps (CalXd): store metadata and version bump, native build sanity, paywall and crash-reporting config check.
   - Native CLI and Arch packages (`rex`, Omarchy apps): clean binary build, `makepkg` or `PKGBUILD` verification, checksums, and smoke test of the built binary via `rex` or clean shell.

@@ -10,6 +10,14 @@ disable-model-invocation: true
 
 **Why.** Writing tests at public interfaces lets internals change freely without breaking tests, while vertical slicing keeps each test grounded in real code instead of imagined structure. Skipping tests when setup cost outweighs value avoids bad mock-heavy tests that silently drift from reality.
 
+## Choose the test layer
+
+- **Unit tests** for single examples and straightforward validation.
+- **Property tests** (`@anomaly/tear/pbt`) for pure functions, parsers, and data-structure invariants over generated inputs.
+- **Model tests** (`tear test`, `*.tear.ts` with `concurrency: 2`) for stateful services, protocols, and races, pinning regressions with `tear pin` / `tear export` and exact replay tokens.
+
+See [`../tear/SKILL.md`](../tear/SKILL.md) for the property and model test workflow.
+
 ## Guidance
 
 - **Check domain language first.** Read `GLOSSARY.md` and nearby ADRs if present so test names and public contracts match the repo's terms.
