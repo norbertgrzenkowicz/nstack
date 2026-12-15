@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: prose-status-report
+expected_outcome: |
+  The pasted text is compressed into oneline items and/or one conversational sentence, with every concrete fact kept and no filler.

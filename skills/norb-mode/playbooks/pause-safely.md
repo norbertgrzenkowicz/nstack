@@ -1,10 +1,18 @@
 ### Pause safely
 
-**You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** This is explicit only. On "keep going", "going to bed, keep going", or "don't stop", do not pause.
+**Goal.** Stop cleanly at a safe boundary and leave a dated, self-contained handoff that a cold-start agent (in any harness) can resume without redoing finished work.
 
-1. Stop at a safe boundary. Finish the current atomic step or back out of it. Start nothing new, and cancel any nested subagents.
-2. Take no irreversible action to pause. No PR and no push unless you already had one out.
-3. Make the work durable. Commit uncommitted edits as one clear `wip:` commit on the current branch so nothing is lost. If the tree is broken, say so in the commit body in one line.
-4. Write the resume note off-context. Capture intent, what you were doing, progress and what's verified, current state, next steps, key files, and gotchas. For the compaction trigger write it to a file like `/tmp/<slug>-resume.md`. If a show-me-your-work trail exists, point at it instead of duplicating it.
+**Why.** Mid-flight context loss wastes turns and causes duplicate or conflicting edits. An explicit, explicit-only pause protects uncommitted work without triggering irreversible actions. (On "keep going" or "don't stop", do not pause.)
 
-**Reply:** where you are in the loop, what's on disk versus still in your head (paths, no diff dumps), the commits you made and whether the tree is clean, and the first action on resume. This is a pause, not a final report.
+## Guidance
+
+- Finish or revert the current atomic edit, stop starting new work, and cancel pending subagents. Take no irreversible action (no new PR, no push unless already in flight).
+- Inside a git repo with uncommitted changes, save a clear `wip:` commit on the current branch so work is durable on disk (note in one line if the tree is broken). Outside a git repo, skip the commit.
+- Write a dated resume note off-context (such as `/tmp/<slug>-resume.md`) containing:
+  - Timestamp and staleness warning ("verify live files, git state, and processes before acting on this handoff").
+  - Goal, what is finished and verified, what remains, key file paths, gotchas, and `suggested skills` to load next.
+  - Pointers to any `show-me-your-work` trail rather than duplicating it. Redact secrets or tokens before writing.
+
+## Completion criteria
+
+- Confirm the branch and working-tree state, link the resume file path, and name the exact first action for the next session.

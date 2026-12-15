@@ -1,42 +1,27 @@
 ---
 name: tdd
-description: "Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested."
+description: "Vertical-slice feature TDD and failing-test-first bug fixes at public seams. Use when asked for TDD, a regression test, or when a clear cheap test seam exists. Skip when test harness setup would be brittle or heavier than a direct executable check."
 disable-model-invocation: true
 ---
 
-# TDD Bug Fix
+# Test-Driven Development
 
-When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it.
+**Goal.** Lock intended behavior at public seams through vertical red-green slices (for features) or focused failing-before/passing-after regression tests (for bugs), without creating brittle implementation-coupled tests.
 
-Do not force a test when it would be impractical. If the available test would require broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, skip adding a new test and use the closest useful verification instead.
+**Why.** Writing tests at public interfaces lets internals change freely without breaking tests, while vertical slicing keeps each test grounded in real code instead of imagined structure. Skipping tests when setup cost outweighs value avoids bad mock-heavy tests that silently drift from reality.
 
-## Workflow
+## Guidance
 
-1. **Understand the bug.** Identify the intended behavior, current behavior, affected path, and smallest observable reproduction.
-2. **Choose the narrowest executable check.** Prefer the closest unit, component, integration, or regression test already used for that codepath. If no practical test path is obvious, do not create one from scratch just to satisfy the workflow.
-3. **Write the failing test first.** Add the smallest focused test that would have caught the bug. The test should encode intended behavior, not mirror the current implementation.
-4. **Run the new test before fixing.** Confirm it fails for the intended reason. If it passes or fails for an unrelated reason, correct the test or reproduction before editing the implementation.
-5. **Fix the bug.** Make the smallest production change that satisfies the intended behavior while preserving nearby contracts.
-6. **Rerun the regression test.** Confirm the test now passes.
+- **Check domain language first.** Read `GLOSSARY.md` and nearby ADRs if present so test names and public contracts match the repo's terms.
+- **Test at confirmed public seams.** A seam is the public boundary where you observe behavior without reaching inside. For features, confirm the public interface and seams up front with a one-line note on what each catches and misses (consult [`../codebase-design/SKILL.md`](../codebase-design/SKILL.md) when module depth is open). For bug fixes, choose the narrowest existing executable test on that codepath.
+- **Work in vertical slices (red then green).** Add one focused test for one behavior, run it to confirm it fails for the intended reason, write the smallest production change to pass it, and repeat. Leave structural refactoring to a dedicated pass rather than mixing it into red-green cycles.
+- **Avoid four classic test anti-patterns** (examples in [`references/tests.md`](references/tests.md) and [`references/mocking.md`](references/mocking.md)):
+  - Implementation-coupled tests (mocking internal collaborators, testing private helpers, querying DB internals instead of the interface).
+  - Tautological assertions (recomputing expected values the same way as the code under test instead of checking an independent spec or known literal).
+  - Mock drift (boundary mocks returning shapes the real dependency never returns; ground mocks in recorded responses, docs, types, or contract tests).
+  - Horizontal slicing (writing every test before writing any implementation).
+- **Skip pragmatically when a test does not earn its keep.** If adding a test requires broad harness plumbing, brittle mocks, slow end-to-end infrastructure, or large unrelated fixture churn, prefer no new test over a bad test and prove the fix with the closest executable regression check instead.
 
-## If a Failing Test Is Impractical
+## Completion criteria
 
-Use the closest executable regression check instead: a targeted script, manual reproduction command, browser automation, snapshot comparison, log assertion, or focused integration check.
-
-Prefer no new test over a bad test. A bad test is one that mostly tests mocks, encodes current implementation details, depends on timing or unrelated global state, needs expensive infrastructure for a small fix, or would be deleted immediately after proving the fix.
-
-## Guardrails
-
-- Do not change tests merely to match a wrong implementation.
-- Do not weaken existing assertions unless the expected behavior has genuinely changed and the reason is clear.
-- Keep the regression test focused on the bug. Avoid broad fixture churn or unrelated coverage expansion.
-- If the bug is flaky, make the test deterministic where possible and document the signal being locked down.
-- If the bug exposes a broader class of failures, first land the focused regression path, then consider additional sibling coverage.
-
-## Final Response
-
-Report the evidence, not just the outcome:
-
-- Name the failing-before test or executable check and the failure it produced.
-- Name the passing-after test run and any nearby validation performed.
-- If failing-before evidence could not be demonstrated, state why and describe the closest regression check used instead.
+- Report verbatim failing-before and passing-after test output (or explain why a new test was skipped and cite the executable check used instead).
