@@ -200,11 +200,19 @@ export function resolvePackSkills(pack, { stateDir, homeDir = homedir() } = {}) 
     for (const e of pack.entries) {
       if (e.expose === "workspace-only") continue;
       const src = typeof e.path === "string" ? expandHome(e.path, homeDir) : "";
+      const skillFile = join(src, "SKILL.md");
+      if (!existsSync(skillFile)) continue;
       const name = e.name ?? src.replace(/\/+$/, "").split("/").pop();
       const targetName = pack.rename?.[name] ?? name;
       const isTier1 =
-        e.dmi === false || tier1List.includes(targetName) || tier1List.includes(name);
-      resolved.push({ name, targetName, src, isTier1, needsShim: false });
+        e.dmi === false ||
+        tier1List.includes(targetName) ||
+        tier1List.includes(name) ||
+        (e.dmi === undefined && pack.defaultDmi === false);
+      const rawText = readFileSync(skillFile, "utf8");
+      const rawHasDmi = /^disable-model-invocation:\s*true\b/m.test(rawText);
+      const needsShim = targetName !== name || (!isTier1 && !rawHasDmi);
+      resolved.push({ name, targetName, src, isTier1, needsShim });
     }
     return resolved;
   }
@@ -330,7 +338,9 @@ export function planHarnessSync(
       if (tier1Only && !info.isTier1) continue;
       if (!existsSync(info.target)) continue;
       const linkPath = join(skillsDir, slug);
-      desiredLinks.push({ slug, linkPath, target: info.target });
+      if (resolve(linkPath) !== resolve(info.target)) {
+        desiredLinks.push({ slug, linkPath, target: info.target });
+      }
       managed.push(slug);
     }
     managed.sort();
@@ -366,8 +376,8 @@ export function renderShims(
 
   for (const pack of cfg.packs ?? []) {
     const entries = resolvePackSkills(pack, { stateDir, homeDir });
-    const packUsesShims = entries.some((e) => e.needsShim);
-    if (!packUsesShims) continue;
+    const shimmedEntries = entries.filter((e) => e.needsShim);
+    if (shimmedEntries.length === 0) continue;
 
     const packShimRoot = join(shimsRoot, pack.id);
     if (!dryRun) {
@@ -379,7 +389,7 @@ export function renderShims(
     }
 
     const skills = [];
-    for (const entry of entries) {
+    for (const entry of shimmedEntries) {
       const dst = join(packShimRoot, entry.targetName);
       renderedCount++;
       skills.push(entry.targetName);

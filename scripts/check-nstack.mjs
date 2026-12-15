@@ -190,42 +190,21 @@ const agents = existsSync(AGENTS_DIR)
   : [];
 
 // Gate 1: Zero brand leaks
-if (phase >= 3) {
-  for (const fp of allFiles) {
-    const rel = relative(ROOT, fp).replace(/\\/g, "/");
-    if (BRAND_EXEMPT.has(rel)) continue;
-    if (rel.startsWith("skills/statechart/scripts/test/corpus/")) continue;
-    const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
-    if (BINARY_EXTS.has(ext)) continue;
-    let text = readFileSync(fp, "utf8");
-    if (rel === "README.md") {
-      text = text.replace(/^Forked from Lauren Tan's `pstack`.*$/m, "");
-    }
-    for (const { label, re } of BRAND_CHECKS) {
-      re.lastIndex = 0;
-      const m = text.match(re);
-      if (m && m.length > 0) {
-        fail(1, `${rel} contains ${m.length} match(es) for ${label}`);
-      }
-    }
+for (const fp of allFiles) {
+  const rel = relative(ROOT, fp).replace(/\\/g, "/");
+  if (BRAND_EXEMPT.has(rel)) continue;
+  if (rel.startsWith("skills/statechart/scripts/test/corpus/")) continue;
+  const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
+  if (BINARY_EXTS.has(ext)) continue;
+  let text = readFileSync(fp, "utf8");
+  if (rel === "README.md") {
+    text = text.replace(/^Forked from Lauren Tan's `pstack`.*$/m, "");
   }
-} else {
-  for (const fp of allFiles) {
-    const rel = relative(ROOT, fp).replace(/\\/g, "/");
-    if (BRAND_EXEMPT.has(rel)) continue;
-    if (rel.startsWith("skills/statechart/scripts/test/corpus/")) continue;
-    const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
-    if (BINARY_EXTS.has(ext)) continue;
-    let text = readFileSync(fp, "utf8");
-    if (rel === "README.md") {
-      text = text.replace(/^Forked from Lauren Tan's `pstack`.*$/m, "");
-    }
-    for (const { label, re } of BRAND_CHECKS) {
-      re.lastIndex = 0;
-      const m = text.match(re);
-      if (m && m.length > 0) {
-        fail(1, `${rel} contains ${m.length} match(es) for ${label}`);
-      }
+  for (const { label, re } of BRAND_CHECKS) {
+    re.lastIndex = 0;
+    const m = text.match(re);
+    if (m && m.length > 0) {
+      fail(1, `${rel} contains ${m.length} match(es) for ${label}`);
     }
   }
 }

@@ -1,4 +1,7 @@
 import { expect } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gen, property } from "@anomaly/tear/pbt";
 import { propTest } from "@anomaly/tear/pbt/bun";
@@ -7,6 +10,7 @@ import {
   parseFrontmatter,
   patchFrontmatter,
   planHarnessSync,
+  resolvePackSkills,
 } from "../scripts/lib/sync-core.mjs";
 
 const EXISTING_TARGET = fileURLToPath(new URL("../package.json", import.meta.url));
@@ -238,6 +242,50 @@ propTest(
       for (const item of plan.harnesses[provider].toPrune) {
         expect(managed.includes(item.slug)).toBe(false);
       }
+    }
+  }),
+);
+
+const entriesPackCaseGen = gen.record({
+  hasDmiInSource: gen.bool(),
+  dmiFlag: gen.constantFrom(true, false, undefined),
+  defaultDmi: gen.bool(),
+  renamed: gen.bool(),
+});
+
+propTest(
+  "resolvePackSkills derives isTier1 and needsShim for entries-based packs",
+  property(entriesPackCaseGen, (c) => {
+    const root = mkdtempSync(join(tmpdir(), "nstack-sync-core-"));
+    try {
+      const src = join(root, "alpha");
+      mkdirSync(src, { recursive: true });
+      const dmiLine = c.hasDmiInSource ? "disable-model-invocation: true\n" : "";
+      writeFileSync(
+        join(src, "SKILL.md"),
+        `---\nname: alpha\n${dmiLine}---\n\nbody alpha\n`,
+        "utf8",
+      );
+
+      const pack = {
+        id: "demo-pack",
+        defaultDmi: c.defaultDmi,
+        rename: c.renamed ? { alpha: "beta" } : {},
+        entries: [{ path: src, name: "alpha", dmi: c.dmiFlag }],
+      };
+
+      const resolved = resolvePackSkills(pack, { stateDir: root, homeDir: root });
+      expect(resolved.length).toBe(1);
+      const [skill] = resolved;
+
+      const isTier1 =
+        c.dmiFlag === false || (c.dmiFlag === undefined && c.defaultDmi === false);
+      expect(skill.name).toBe("alpha");
+      expect(skill.targetName).toBe(c.renamed ? "beta" : "alpha");
+      expect(skill.isTier1).toBe(isTier1);
+      expect(skill.needsShim).toBe(c.renamed || (!isTier1 && !c.hasDmiInSource));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   }),
 );

@@ -3,6 +3,7 @@ name: tear
 description: Add tear property tests (@anomaly/tear/pbt) and model tests (tear test, *.tear.ts, *.system.ts) to a project and read their failures. Property tests check a rule for every generated input, and model tests drive real stateful or concurrent code through seeded action sequences. Failures shrink to a minimal case and replay exactly from a tpbt1_ or tpbt2_ token. Use when asked to write a property or model test, test parsers or stateful code, hunt races or flaky failures, or reproduce a tear replay token.
 disable-model-invocation: true
 ---
+<!-- Source: https://github.com/anomalyco/tear (commit 86a1528ad6c895945787f10aef2d164fb58bf18c, MIT License, Copyright (c) 2026 Anomaly) -->
 
 # tear
 
