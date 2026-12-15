@@ -8,14 +8,14 @@
 
 - **Load product context and truth bank.** Read `.agents/product-marketing.md`, `brand/facts.md`, or `marketing/claims.md` first (`principle-truth-bank-only`). Keep every shipped line factual and move aspirational claims to `To make this true`.
 - **Use specialized MIT frameworks where they fit.** Read external cherry-picked `marketingskills` modules when installed:
-  - App Store and Google Play listings (CalXd, mobile apps): `aso`.
+  - App Store and Google Play listings for mobile apps: `aso`.
   - In-app upgrade screens, trials, and feature gates: `paywalls`.
   - Tier packaging, value metrics, and pricing pages: `pricing`.
   - Product Hunt, beta, and feature release announcements: `launch`.
 - **Keep copy sharp and message-matched.** Match the landing page or paywall first screen directly to the ad, post, or store listing that sent the traffic. Run [`../../unslop/SKILL.md`](../../unslop/SKILL.md) over every customer-facing line.
 - **Optional pre-testing and critique.** When testing hooks, headlines, or ad angles before spend, `synthetic-panel` (if installed) provides a fast synthetic prior (label clearly as synthetic, not buyer proof). For high-stakes launches or ad sets, pass the finished package and truth bank to `adversarial-reviewer` to attack weak claims and policy risks.
 - **Define the business denominator up front.** Pair every campaign with its UTM or tracking plan and the real business metric that decides keep versus kill (paid conversions, new-customer installs, revenue), not platform-claimed attribution alone (`principle-explain-the-number`).
-- **Stop before spend or public release.** Present the finished campaign package once (`../references/claims-and-gates.md`). Wait for Norbert's explicit approval before launching ads, updating live store listings, or sending emails (`principle-separate-create-and-publish`).
+- **Stop before spend or public release.** Present the finished campaign package once (`../references/claims-and-gates.md`). Wait for explicit operator approval before launching ads, updating live store listings, or sending emails (`principle-separate-create-and-publish`).
 
 ## Completion criteria
 

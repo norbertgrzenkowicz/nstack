@@ -1,22 +1,23 @@
 ---
 name: norb-help
-description: Router and quick reference across nstack skills, playbooks, principles, and external packs (Emil Kowalski, Jakub Krehel, marketingskills, Obsidian, Rex, Omarchy). Type /norb-help with a question.
+description: Router and quick reference across nstack skills, playbooks, principles, public MIT packs (Emil Kowalski, marketingskills), and user-configured local packs. Type /norb-help with a question.
 disable-model-invocation: true
 ---
 
 # Norb help
 
-**Goal.** Answer Norbert's question about `nstack` or his external skill packs concisely, recommend the exact skill or playbook, and hand back one ready-to-send prompt without starting a full work run.
+**Goal.** Answer your question about `nstack` or your external skill packs concisely, recommend the exact skill or playbook, and hand back one ready-to-send prompt without starting a full work run.
 
 If the message asks to do real work ("use norb-mode to fix X"), skip help mode, open `../norb-mode/SKILL.md`, and run the task.
 
-Read docs directly from `~/Projects/nstack/` (`~/Projects/nstack/README.md`, `~/Projects/nstack/docs/guide/`, `~/Projects/nstack/docs/harness/`) rather than relative `../../` paths so lookups work identically through harness symlinks.
+Read docs directly from `$NSTACK_DIR/` (`$NSTACK_DIR/README.md`, `$NSTACK_DIR/docs/guide/`, `$NSTACK_DIR/docs/harness/`) rather than relative `../../` paths so lookups work identically through harness symlinks.
 
 ## Setup and harnesses
 
-- Canonical repo: `~/Projects/nstack` (local MIT fork).
-- Shared model config: `~/.config/nstack/nstack-models.md` (edited via `/setup-nstack`, shared by Claude Code, Antigravity, and opencode).
-- External pack registry: `~/.config/nstack/packs.json` synced via `node ~/Projects/nstack/scripts/nstack-sync.mjs`.
+- Canonical repo: `$NSTACK_DIR` (the installed MIT-licensed `nstack` checkout).
+- Primary harnesses: Claude Code, opencode, and Codex. Optional adapters cover Antigravity and Cursor.
+- Shared model config: `~/.config/nstack/nstack-models.md` (edited via `/setup-nstack`, shared by Claude Code, opencode, and Codex).
+- External pack registry: `~/.config/nstack/packs.json` synced via `node "$NSTACK_DIR/scripts/nstack-sync.mjs"`. Public MIT packs include Emil Kowalski and cherry-picked `marketingskills`; optional user-configured local packs (such as Jakub Krehel `better-*`) also live there.
 - `norb-mode` is opt-in via `/norb-mode` for non-trivial work, not loaded on trivial turns.
 - Context-window hygiene guide: read [`references/phase-boundaries.md`](references/phase-boundaries.md) when deciding between continuing, `/clear`, handoff (`pause-safely`), delegating, or `/compact`.
 
@@ -36,17 +37,17 @@ Read docs directly from `~/Projects/nstack/` (`~/Projects/nstack/README.md`, `~/
 - Design deep modules and domain models: [`/architect`](../architect/SKILL.md), [`/codebase-design`](../codebase-design/SKILL.md), [`/domain-modeling`](../domain-modeling/SKILL.md), [`/improve-codebase-architecture`](../improve-codebase-architecture/SKILL.md), [`/typescript-best-practices`](../typescript-best-practices/SKILL.md).
 - Testing, verification, formal methods, and setup wizards: [`/tdd`](../tdd/SKILL.md), [`/tear`](../tear/SKILL.md), [`/benchmark-checklist`](../benchmark-checklist/SKILL.md), [`/no-comments`](../no-comments/SKILL.md), [`/create-verification-skill`](../create-verification-skill/SKILL.md), [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md), [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md), [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md), [`/statechart`](../statechart/SKILL.md), [`/wizard`](../wizard/SKILL.md).
 - Playbooks via `/norb-mode`: `feature`, `bug-fix`, `refactoring`, `perf-issue`, `runtime-forensics`, `trace-forensics`, `release-cut`, `opening-a-pr`, `babysit`, `shipping`, `autopilot-full`, `autopilot-stack`, `worktree-cleanup`.
-- External tools (`packs.json`): `rex`, `rexviz`, `terminal-browser`, `hypruse`, `omarchy`, `omarchy-app`, `diagnose-crash`.
+- User-configured tools (`packs.json`): `rex`, `rexviz`, `terminal-browser`, `hypruse`, `diagnose-crash`.
 
 ### Writing articles and docs
 - Playbook via `/norb-mode`: `writing-article`.
 - Explore and shape drafts: [`/writing-fragments`](../writing-fragments/SKILL.md) (raw explore), [`/writing-beats`](../writing-beats/SKILL.md) (narrative prerequisite tracking), [`/writing-shape`](../writing-shape/SKILL.md) (paragraph cut tests).
 - Polish and docs sites: [`/unslop`](../unslop/SKILL.md), [`/technical-writing`](../technical-writing/SKILL.md), [`/perfect-docs`](../perfect-docs/SKILL.md).
-- External vault tools (`packs.json`): `obsidian-cli`, `obsidian-markdown`, `defuddle` (optional `obsidian-bases`, `json-canvas`, `obsidian-headless`, `knap`).
+- User-configured vault and doc tools (`packs.json`): `obsidian-cli`, `obsidian-markdown`, `defuddle` (optional `obsidian-bases`, `json-canvas`, `obsidian-headless`, `knap`).
 
 ### Video and YouTube
 - Playbook via `/norb-mode`: `video-production` (and [`/ketchup-video`](../ketchup-video/SKILL.md) for chat slide videos).
-- External project pipelines (`packs.json`, Tier 2): `reel-editor`, `reel-poster`, `calxd-slideshow-farm`, `john-slides`, `tiktok-poster`, `ai-ugc-persona`, `ai-ugc-pipeline`, plus `teardown` for exploded technical diagrams and `synthetic-panel` for hook pre-screens.
+- Project-local video or carousel pipelines (`packs.json`, user-configured, Tier 2) when installed, plus `teardown` for exploded technical diagrams and `synthetic-panel` for hook pre-screens.
 
 ### Design and UI craft
 - Playbooks via `/norb-mode`: `design-ui` (guided by `../norb-mode/references/precedence.md`), `visual-parity` (code-to-code pixel diff), `prototype`.

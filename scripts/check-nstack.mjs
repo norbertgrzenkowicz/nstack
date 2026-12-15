@@ -76,7 +76,6 @@ const LINK_RE = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
 
 const args = new Set(process.argv.slice(2));
 const checkInstalled = args.has("--check-installed");
-const strictOss = args.has("--strict-oss");
 const phaseArg = [...process.argv.slice(2)].find((a) => a.startsWith("--phase="));
 const phase = phaseArg ? Number(phaseArg.split("=")[1]) : 6;
 
@@ -470,30 +469,28 @@ for (const fp of allFiles) {
     }
   }
 }
-if (strictOss) {
-  const leakExempt = new Set(["LICENSE", "NOTICE.md", "scripts/check-nstack.mjs"]);
-  const leaks = ["/home/norbert", "calxd", "yapper", "pay2sleep", "job-applier"];
-  let tracked = [];
-  try {
-    tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
-      .split(/\r?\n/)
-      .filter(Boolean);
-  } catch (err) {
-    fail(9, `--strict-oss could not list tracked files: ${err.message}`);
-  }
-  for (const rel of tracked) {
-    if (leakExempt.has(rel)) continue;
-    const abs = join(ROOT, rel);
-    if (!existsSync(abs)) continue;
-    const st = lstatSync(abs);
-    if (st.isSymbolicLink() || !st.isFile()) continue;
-    const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
-    if (BINARY_EXTS.has(ext)) continue;
-    const text = readFileSync(abs, "utf8").toLowerCase();
-    for (const leak of leaks) {
-      if (text.includes(leak)) {
-        fail(9, `${rel} contains private workstation leak "${leak}"`);
-      }
+const leakExempt = new Set(["LICENSE", "NOTICE.md", "scripts/check-nstack.mjs"]);
+const leaks = ["/home/norbert", "calxd", "yapper", "pay2sleep", "job-applier"];
+let tracked = [];
+try {
+  tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
+    .split(/\r?\n/)
+    .filter(Boolean);
+} catch (err) {
+  fail(9, `could not list tracked files: ${err.message}`);
+}
+for (const rel of tracked) {
+  if (leakExempt.has(rel)) continue;
+  const abs = join(ROOT, rel);
+  if (!existsSync(abs)) continue;
+  const st = lstatSync(abs);
+  if (st.isSymbolicLink() || !st.isFile()) continue;
+  const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
+  if (BINARY_EXTS.has(ext)) continue;
+  const text = readFileSync(abs, "utf8").toLowerCase();
+  for (const leak of leaks) {
+    if (text.includes(leak)) {
+      fail(9, `${rel} contains private workstation leak "${leak}"`);
     }
   }
 }

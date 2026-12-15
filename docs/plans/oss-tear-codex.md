@@ -32,4 +32,4 @@ Goal: turn `nstack` into a clean, MIT-licensed open-source skill and workflow ki
 - Gate: `node scripts/check-nstack.mjs` passes every gate with 0 failures and 0 warnings.
 
 ### Unit 5. Full verification and cross-model trail audit
-- Run `bun run test:all` plus isolated 3-provider sync smoke tests, verify `/home/norbert/Projects/nstack` is untouched, and run an independent cross-model audit over the diff and decision trail.
+- Run `bun run test:all` plus isolated 3-provider sync smoke tests, verify the main nstack checkout is untouched, and run an independent cross-model audit over the diff and decision trail.

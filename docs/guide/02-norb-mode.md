@@ -1,6 +1,6 @@
 # Route work through `/norb-mode`
 
-`/norb-mode` is the front door. You give it a goal, it matches one of twenty-two playbooks, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+`/norb-mode` is the front door. You give it a goal, it matches one of 28 playbooks, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
 
 
 ## What happens to your prompt
@@ -97,7 +97,7 @@ continue
 keep going until done
 ```
 
-Short works because the playbook holds the structure, and a Custom Mode keeps `/norb-mode` in context on every turn. [Set up nstack](./01-setup.md#run-your-first-task) shows how to start one. Your words carry the intent, and the skill carries the rigor.
+Short works because the playbook holds the structure and the conversation carries the context. `/norb-mode` is opt-in, so invoke it explicitly for each task that needs rigor across Claude Code, opencode, and Codex. [Set up nstack](./01-setup.md#run-your-first-task) shows how to start. Your words carry the intent, and the skill carries the rigor.
 
 ## Switch tasks with "new task"
 
@@ -111,15 +111,19 @@ A long chat accumulates context from the last task. When you change subjects, sa
 
 ## Give parallel work its own machine
 
-If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. The cleanest isolation is a [cloud subagent](https://cursor.com/docs/subagents#cloud-subagents). Each one gets its own VM and branch, so it can install dependencies, run your app, and record video of the result without touching your machine. Type `/in-cloud` before the task, or ask the parent chat to hand work to cloud subagents.
+If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. Give each task its own git worktree. Each one gets its own branch and directory, so it can install dependencies, run your app, and record video of the result without touching your main checkout. Create one with `git worktree add`:
 
-When the work has to stay local, ask for a worktree up front:
+```bash
+git worktree add ../myapp-parser -b parser-change
+```
+
+Then start the agent in that directory.
 
 ```text
 /norb-mode new task. branch off <base> in a fresh worktree, then port the parser change there.
 ```
 
-Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [Opening a PR playbook](../../skills/norb-mode/playbooks/opening-a-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
+Each task in its own branch and worktree means no agent stomps another's files. Worktrees work the same way in Claude Code, opencode, and Codex. They cost disk and machine resources, so a laptop runs only a handful at once. The [Opening a PR playbook](../../skills/norb-mode/playbooks/opening-a-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
 
 Worktrees accumulate. When disk gets tight, ask:
 
@@ -140,6 +144,8 @@ When you step away, say what done means and go:
 Work you'll review later routes through [`/figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs the run's phases and keeps a [`/show-me-your-work`](../../skills/show-me-your-work/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
 **Pitfall:** don't enumerate skills in your prompt ("use /architect, then /arena, then /interrogate..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
+
+The [OpenAI Skydive design reference](./11-skydive-reference.md) explains how human direction, fast execution workers, continuous verification, and pre-action pauses shape this workflow.
 
 Read [`norb-mode`](../../skills/norb-mode/SKILL.md) itself for the full routing rules.
 

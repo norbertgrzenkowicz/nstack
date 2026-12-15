@@ -12,8 +12,8 @@ When a stronger claim lacks proof, keep it out of the deliverable and list it un
 
 ## Show-once draft review versus explicit publish approval
 
-- **Reversible drafts (articles, video renders, slideshows, ad copy, decision memos).** Do not pause mid-pipeline to ask for approval on outlines, rough cuts, or individual slides. Run generation, deterministic QA scripts, and any final review check end to end, then present one complete package once. For reversible edits, Norbert's next message approves everything he does not object to.
-- **Irreversible external actions (publishing to Instagram, TikTok, or YouTube, launching paid ads, sending mass emails, production deploys, App Store submissions, force-pushing shared branches).** Implicit approval does not apply. Pause with the exact package path, checksum or commit SHA, target destination, and rollback or abort note, and wait for Norbert's explicit go referencing that package.
+- **Reversible drafts (articles, video renders, slideshows, ad copy, decision memos).** Do not pause mid-pipeline to ask for approval on outlines, rough cuts, or individual slides. Run generation, deterministic QA scripts, and any final review check end to end, then present one complete package once. For reversible edits, the operator's next message approves everything they do not object to.
+- **Irreversible external actions (publishing to Instagram, TikTok, or YouTube, launching paid ads, sending mass emails, production deploys, App Store submissions, force-pushing shared branches).** Implicit approval does not apply. Pause with the exact package path, checksum or commit SHA, target destination, and rollback or abort note, and wait for explicit operator approval referencing that package.
 
 ## Deterministic QA before human review
 

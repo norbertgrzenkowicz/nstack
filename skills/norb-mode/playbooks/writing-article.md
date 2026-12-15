@@ -2,7 +2,7 @@
 
 **Goal.** Produce a clear, opinionated, publication-ready article, essay, newsletter, or technical guide grounded in verified facts and free of AI writing tells.
 
-**Why.** Jumping straight into prose before finding the core thesis produces padded outlines, while letting an LLM invent statistics or skip prerequisite concepts loses readers. Separating raw exploration from structural shaping keeps Norbert's real voice intact.
+**Why.** Jumping straight into prose before finding the core thesis produces padded outlines, while letting an LLM invent statistics or skip prerequisite concepts loses readers. Separating raw exploration from structural shaping keeps the author's real voice intact.
 
 ## Guidance
 
