@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nstack",
+  "version": "0.1.0",
+  "description": "Multi-domain agent workflows, principles, and playbooks for engineering, writing, video, design, marketing, and entrepreneurship.",
+  "author": {
+    "name": "Norbert Grzenkowicz"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "agents": "./agents/"
+}

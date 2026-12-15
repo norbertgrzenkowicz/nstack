@@ -14,4 +14,4 @@ Keep a finding only if it will still hold in six months, would change what a fut
 
 Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
 
-Never edit a skill under `plugins/cache/`. Before approval, show its destination, `.cursor/skills/<skill>/` or `~/.cursor/skills/<skill>/`. After approval, copy the skill folder there and edit the copy. Never open a PR or push.
+Never edit generated shims under `~/.config/nstack/shims/` or plugin cache folders under `plugins/cache/`. Before approval, show the real source destination (`~/Projects/nstack/skills/<skill>/`, project `.agents/skills/<skill>/`, or the external pack source repo). Edit only the real source after approval, and do not open a PR or push unless asked.
