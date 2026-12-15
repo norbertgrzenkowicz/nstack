@@ -21,7 +21,7 @@ Read this reference when a task crosses external skill packs so conflicting rule
 | Default easing curve | Custom `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` | Built-in `ease-out` and `(0.2, 0, 0, 1)` | Emil |
 | Enter and exit blur and icon scale | `blur(2px)` only to mask crossfades; scale floor `0.9-0.97` | `blur(4px)` on enters/exits; icon scale `0.25` | Emil |
 | Hover media query | `@media (hover: hover) and (pointer: fine)` | `@media (hover: hover)` | Emil |
-| `user-select: none` on buttons | Required on mobile tap buttons, tabs, chips | Banned on buttons | Context split: Emil on mobile touch web apps (CalXd web, mobile landing pages); Jakub on desktop text-heavy web UI |
+| `user-select: none` on buttons | Required on mobile tap buttons, tabs, chips | Banned on buttons | Context split: Emil on mobile touch web apps and mobile landing pages; Jakub on desktop text-heavy web UI |
 
 **Component stress and variant routing.**
 - Worst-case data stress: default to Emil `break-ui` (schema limits, 1,000 rows, hostile strings, reusable fixture); use Jakub `break` optionally for a quick single-component visual wall.
@@ -31,7 +31,7 @@ Read this reference when a task crosses external skill packs so conflicting rule
 ## Marketing (`nstack` playbook plus MIT `marketingskills`)
 
 - `playbooks/marketing-campaign.md` owns campaign framing, truth-bank claim checks, and publish gates.
-- Cherry-picked MIT `coreyhaines31/marketingskills` skills (`aso`, `paywalls`, `pricing`, `launch`) supply specialized frameworks for CalXd, mobile apps, and indie launches.
+- Cherry-picked MIT `coreyhaines31/marketingskills` skills (`aso`, `paywalls`, `pricing`, `launch`) supply specialized frameworks for mobile apps and indie launches.
 - If a repo also uses Boring Marketing Skills externally, treat `./brand/` and `brand/facts.md` as the brand voice and claims store while keeping app-growth frameworks (`aso`, `paywalls`, `pricing`, `launch`) authoritative in their domains.
 
 ## Engineering (`nstack` core and Matt Pocock)

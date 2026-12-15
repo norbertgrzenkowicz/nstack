@@ -57,7 +57,7 @@ The UI bullet above hides a real requirement. The agent needs a scripted way to 
 
 [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) interviews the repository, not you. It works out what a user touches, how the app launches locally, what can drive it (an existing harness first, otherwise browser and CDP, a PTY, or plain HTTP), what evidence proves behavior, and whether two instances can run side by side. It asks you only what the code can't answer.
 
-It writes `.cursor/skills/verify-<app>/`, agent-facing instructions with exact Launch, Doctor, Drive, Evidence, and Cleanup sections, a Helpers section for any script it ships, plus a feature map under `features/` that indexes what the app does and what result proves each feature works. The skill ships a [worked feature-map example](../../skills/create-verification-skill/references/feature-map-example/) with a README index and one file per feature using the four required H2s. Before handing it over, the generator proves the skill once end to end: launch, doctor check, drive one feature, capture evidence, clean up, then confirm the evidence survived the cleanup. If that proof fails, don't use the output.
+It writes `.agents/skills/verify-<app>/`, agent-facing instructions with exact Launch, Doctor, Drive, Evidence, and Cleanup sections, a Helpers section for any script it ships, plus a feature map under `features/` that indexes what the app does and what result proves each feature works. The skill ships a [worked feature-map example](../../skills/create-verification-skill/references/feature-map-example/) with a README index and one file per feature using the four required H2s. Before handing it over, the generator proves the skill once end to end: launch, doctor check, drive one feature, capture evidence, clean up, then confirm the evidence survived the cleanup. If that proof fails, don't use the output.
 
 From then on, "verify it in the app" is a step any agent can execute, in this repo, with no setup conversation. Name it in the prompt when you want the proof in a specific form:
 
@@ -113,6 +113,16 @@ It verifies one property and shows that property failing on a broken variant of 
 It writes a project-local skill that tells the next agent whether a change touches the verified code, how to run the check with one command, and how to tell a real bug from a modeling error. Before handing it over, the generator follows that skill once on a scratch change that breaks the property, and the check must catch it. The handoff says what was verified, with which tool and bounds, what the check found, and what it doesn't cover. A pass covers the model or the bound, not the whole system.
 
 The skill also records which code each check covers and the commit where the check last matched it. Merges and refactors that skip the skill can leave the check passing on a description of code that's gone. After them, run [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). It updates the verification from the code, reruns it, shows that each updated check can still fail, and tells you whether each failure is drift in the verification or a bug in the code.
+
+## Find state and race bugs with `/tear`
+
+A live check proves the path you drove. [`/tear`](../../skills/tear/SKILL.md) reaches paths that are hard to drive by hand: generated inputs for pure rules and seeded action sequences for stateful or concurrent code.
+
+Pick the lightest layer that reaches the risk. Use unit tests for single examples, `@anomaly/tear/pbt` property tests for parsers, pure functions, and data-structure invariants over generated inputs, and `tear test` model tests (`*.tear.ts` with `concurrency: 2`) for stateful services, protocols, and races.
+
+Prove the test can fail before trusting it. Plant a bug, run it with `--plant-bug`, and confirm the failure shrinks to a minimal case and prints a `tpbt1_` replay token. Replay that token with `--replay <token> --twice` to confirm deterministic reproduction, then inspect the recorded steps with `tear view`. Pin the regression with `tear pin` and export it for the project's runner with `tear export`.
+
+`nstack` runs `tear` on its own sync engine. `bun run test:pbt` runs the property tests for frontmatter patching, skill-name validation, and harness sync planning. `bun run test:tear` runs the model test for the multi-provider sync workflow, including a planted stale-link bug and its replay token.
 
 ## Show the behavior as a statechart
 

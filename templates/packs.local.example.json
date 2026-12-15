@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "local-skills",
+      "kind": "local",
+      "path": "~/Projects/my-skills",
+      "skillsRoot": ".",
+      "license": "MIT",
+      "optional": true,
+      "defaultDmi": true,
+      "tier1": ["my-local-skill"],
+      "include": ["my-local-skill"]
+    },
+    {
+      "id": "os-skills",
+      "kind": "system",
+      "path": "/usr/share/my-os/skills",
+      "skillsRoot": ".",
+      "license": "SYSTEM",
+      "optional": true,
+      "defaultDmi": false,
+      "tier1": ["my-os-skill"],
+      "include": ["my-os-skill"]
+    },
+    {
+      "id": "workspace-skills",
+      "kind": "project",
+      "license": "PRIVATE",
+      "optional": true,
+      "defaultDmi": true,
+      "tier1": [],
+      "entries": [
+        {
+          "name": "my-skill",
+          "path": "~/Projects/my-app/.agents/skills/my-skill",
+          "expose": "global",
+          "dmi": true
+        }
+      ]
+    }
+  ]
+}

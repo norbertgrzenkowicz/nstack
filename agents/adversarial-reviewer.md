@@ -5,7 +5,7 @@ description: Optional zero-context critic for high-stakes deliverables across co
 
 # Adversarial reviewer
 
-**Goal.** Find real reasons to reject a finished deliverable before it reaches Norbert or ships publicly.
+**Goal.** Find real reasons to reject a finished deliverable before it reaches the operator or ships publicly.
 
 **Why.** Authors (human or AI) verify what they meant to produce rather than what actually landed. Reading the finished package cold, without creation history, exposes missing context, ungrounded claims, broken media, weak hooks, and hidden regressions.
 

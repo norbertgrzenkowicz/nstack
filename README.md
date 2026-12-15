@@ -1,25 +1,88 @@
 # nstack
 
-Personal multi-domain skill pack, principles, and playbooks for Norbert across engineering, release engineering, writing articles, video and YouTube production, design and UI craft, marketing, and entrepreneurship.
+Direct the architecture across Claude Code, opencode, and Codex while fast workers build each unit and prove it with `tear`. nstack gives you opt-in playbooks, shared principles, provider sync, and deterministic verification in one MIT-licensed repository.
 
-Forked from Lauren Tan's `pstack` (`cursor/plugins` commit `ff7fef5`, `v0.15.51`, MIT) and extended with curated MIT primitives from Matt Pocock's `mattpocock/skills` (`dc4eb4d7`, MIT) plus Norbert's own workflows. See [LICENSE](./LICENSE) and [NOTICE.md](./NOTICE.md).
+Forked from Lauren Tan's original agent skills pack and extended with curated MIT primitives from Matt Pocock's skills and other MIT authors. See [LICENSE](./LICENSE) and [NOTICE.md](./NOTICE.md).
 
-## How to use it
+## Quickstart (Claude Code, opencode, Codex)
 
-- **Opt-in rigor.** Invoke `/norb-mode` for non-trivial work that benefits from clear playbooks, principles, and real verification. Skip it on trivial turns so simple requests stay fast.
-- **One shared model config.** Run `/setup-nstack` to configure `~/.config/nstack/nstack-models.md` across Claude Code, Antigravity, and opencode (12 active roles plus a 3-harness spawn table).
-- **External packs stay external.** Actively maintained packs (`emilkowalski/skills`, `jakubkrehel/skills`, cherry-picked MIT `marketingskills`, Obsidian, Omarchy, Rex, and project-local video pipelines) sync through `~/.config/nstack/packs.json` and `scripts/nstack-sync.mjs` with per-pack isolated shims and a 15-skill ambient exposure cap.
-- **Harness adapters.** See [Claude Code](./docs/harness/claude-code.md), [Antigravity](./docs/harness/antigravity.md), [opencode](./docs/harness/opencode.md), and optional [Cursor](./docs/harness/cursor.md).
-- **Guides.** See [the guide index](./docs/guide/README.md).
-
-## Commands
+Clone the repository, install dependencies, and sync the skills into your harnesses:
 
 ```bash
-node scripts/check-nstack.mjs                # validate repo links, counts, spec, and brand hygiene
-node scripts/nstack-sync.mjs render --dry-run
-node scripts/nstack-sync.mjs apply --dry-run
+git clone <repository-url> nstack
+cd nstack
+bun install
+export NSTACK_DIR="$PWD"
+node scripts/nstack-sync.mjs init
+node scripts/nstack-sync.mjs render
+node scripts/nstack-sync.mjs apply
 node scripts/nstack-sync.mjs doctor
 ```
+
+`init` creates `~/.config/nstack/packs.json` and `~/.config/nstack/nstack-models.md`, then prints the model rule line to add to `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, and `~/.codex/AGENTS.md`. `apply` links skills into the enabled harnesses. `doctor` audits the live directories for drift, duplicates, and broken links. Pass `--with-antigravity` or `--with-cursor` to enable those optional adapters.
+
+Configure your model roles in Claude Code, opencode, or Codex:
+
+```text
+/setup-nstack
+```
+
+[`/setup-nstack`](./skills/setup-nstack/SKILL.md) asks for a reasoning budget and writes `~/.config/nstack/nstack-models.md`, which every provider reads through its linked rule. The default template wires implementation roles to fast `opencode-go/deepseek-v4.1-flash` workers on the logical `deepseek` role and keeps architecture, judgment, and review on frontier models such as Opus 5.5, `gpt-5-codex`, and Gemini 4 Neon. Every `deepseek` diff gets reviewed by a frontier model before commit.
+
+## Testing with tear
+
+`nstack` tests its own sync engine with `tear`. Property tests cover frontmatter patching, slug validation, and harness planning. Model tests drive real sync operations across temporary directories and three providers.
+
+```bash
+bun run test:pbt
+bun run test:tear
+```
+
+Prove that the model test catches a planted stale-link bug:
+
+```bash
+bunx tear test tests/nstack-sync.tear.ts --plant-bug
+```
+
+The planted bug run exits 1, shrinks the failure to a minimal sequence, and prints a `tpbt1_` replay token. Replay the token with `--twice` to confirm deterministic reproduction:
+
+```bash
+bunx tear test tests/nstack-sync.tear.ts --plant-bug --replay <tpbt1_token> --twice
+```
+
+Run the full repository suite with gates, typecheck, unit tests, property tests, and model tests:
+
+```bash
+bun run test:all
+```
+
+## How it works
+
+- **Opt-in `/norb-mode`.** Invoke `/norb-mode` for non-trivial work that benefits from clear playbooks, principles, and real verification. It routes to 28 playbooks and keeps trivial turns fast.
+- **Provider sync with a 15-skill ambient budget.** `scripts/nstack-sync.mjs` renders isolated shims for external MIT packs, links skills into Claude Code, opencode, and Codex, prunes stale links, and keeps ambient exposure capped at 15 skills. opencode and Codex use `tier1-only-symlink` exposure and read Tier 2 skills directly by path.
+- **Human-steered execution.** The [OpenAI Skydive design reference](./docs/guide/11-skydive-reference.md) explains how frontier direction, fast workers, continuous verification, live visibility, and pre-action pauses shape the workflow.
+- **Shared model configuration.** One file at `~/.config/nstack/nstack-models.md` defines roles, budgets, and the multi-harness spawn table. See the [open-source setup guide](./docs/guide/01-setup.md).
+
+## Control and safety
+
+- **Pre-action pauses.** Reversible work proceeds directly, while irreversible actions wait for explicit operator approval. The gate covers force-pushes, production deploys, public releases, store submissions, paid spend, data deletion, social publishes, and external messages. See [claims and gates](./skills/norb-mode/references/claims-and-gates.md) and [`principle-separate-create-and-publish`](./skills/principle-separate-create-and-publish/SKILL.md).
+- **Deterministic repository gates.** `node scripts/check-nstack.mjs` checks brand hygiene, skill frontmatter, duplicate names, context budgets, relative links, doc and help parity, model role parity, harness adapter coverage, license boundaries, and default-on privacy leaks.
+- **Strict MIT license boundaries.** Only MIT sources are vendored or listed in default packs. Attribution lives in [NOTICE.md](./NOTICE.md) and the license text lives in [LICENSE](./LICENSE).
+
+## Limitations
+
+- opencode and Codex ignore frontmatter `disable-model-invocation: true`, so `nstack-sync` defaults them to `tier1-only-symlink` with direct path reads for Tier 2 skills.
+- TypeScript `tear` model tests require Bun on `PATH`.
+- Live UI verification requires a project driver such as a `verify-*` skill generated by `/create-verification-skill`.
+
+## Provider adapters and guides
+
+- [Claude Code adapter](./docs/harness/claude-code.md)
+- [opencode adapter](./docs/harness/opencode.md)
+- [Codex adapter](./docs/harness/codex.md)
+- [Antigravity adapter (optional)](./docs/harness/antigravity.md)
+- [Cursor adapter (optional)](./docs/harness/cursor.md)
+- [Guide index](./docs/guide/README.md)
 
 ## Agents (3)
 
@@ -67,7 +130,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [Marketing and growth campaign](./skills/norb-mode/playbooks/marketing-campaign.md)
 - [Venture bet](./skills/norb-mode/playbooks/venture-bet.md)
 
-## Skills (74: 48 commands and 26 principles)
+## Skills (75 total, 49 commands and 26 principles)
 
 ### Core workflow, alignment, and meta (20)
 - [`norb-mode`](./skills/norb-mode/SKILL.md)
@@ -91,7 +154,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`show-me-your-work`](./skills/show-me-your-work/SKILL.md)
 - [`reflect`](./skills/reflect/SKILL.md)
 
-### Engineering, architecture, and formal verification (19)
+### Engineering, architecture, and formal verification (20)
 - [`how`](./skills/how/SKILL.md)
 - [`why`](./skills/why/SKILL.md)
 - [`architect`](./skills/architect/SKILL.md)
@@ -101,6 +164,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`blast-radius`](./skills/blast-radius/SKILL.md)
 - [`benchmark-checklist`](./skills/benchmark-checklist/SKILL.md)
 - [`tdd`](./skills/tdd/SKILL.md)
+- [`tear`](./skills/tear/SKILL.md)
 - [`no-comments`](./skills/no-comments/SKILL.md)
 - [`no-prose`](./skills/no-prose/SKILL.md)
 - [`correct`](./skills/correct/SKILL.md)
