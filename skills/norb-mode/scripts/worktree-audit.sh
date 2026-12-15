@@ -63,13 +63,15 @@ if raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcript locations across Claude Code, Antigravity, and optional Cursor.
+# Transcript locations across Claude Code, Antigravity, optional Cursor, Codex, and opencode.
 claude_slug=$(printf '%s' "$main_wt" | sed 's#[/.]#-#g')
 cursor_slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
 transcript_dirs=()
 [ -d "$HOME/.claude/projects/$claude_slug" ] && transcript_dirs+=("$HOME/.claude/projects/$claude_slug")
 [ -d "$HOME/.gemini/antigravity-cli/brain" ] && transcript_dirs+=("$HOME/.gemini/antigravity-cli/brain")
 [ -d "$HOME/.cursor/projects/$cursor_slug/agent-transcripts" ] && transcript_dirs+=("$HOME/.cursor/projects/$cursor_slug/agent-transcripts")
+[ -d "$HOME/.codex/sessions" ] && transcript_dirs+=("$HOME/.codex/sessions")
+[ -d "$HOME/.local/share/opencode" ] && transcript_dirs+=("$HOME/.local/share/opencode")
 now=$(date +%s)
 
 echo "# base: $base"

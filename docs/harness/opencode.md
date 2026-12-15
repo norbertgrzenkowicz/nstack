@@ -1,6 +1,6 @@
 # nstack in opencode
 
-Use this map when running `nstack` skills inside opencode.
+Use this map when running `nstack` skills inside opencode, one of the three primary open-source providers alongside Claude Code and Codex.
 
 ## Tools
 
@@ -9,21 +9,32 @@ Use this map when running `nstack` skills inside opencode.
 | Spawn a subagent (`Agent`, `Task`, `invoke_subagent`, `swarm`) | Native `subagent` tool with model or agent mappings from the opencode column of `nstack-models.md`. |
 | Ask the operator (`AskUserQuestion`, `AskQuestion`) | Plain text questions in chat. |
 | Track multi-step tasks (`TodoWrite`) | Built-in todo tool when available, or a short checklist in chat. |
-| Invoke another skill | Read the skill's `SKILL.md` directly from `~/.config/nstack/shims/<pack-id>/<slug>/SKILL.md` or `~/Projects/nstack/skills/<slug>/SKILL.md` so relative sibling links resolve. |
+| Invoke another skill | Read the skill's `SKILL.md` directly from `<state-dir>/shims/<pack-id>/<slug>/SKILL.md` or `$NSTACK_DIR/skills/<slug>/SKILL.md` so relative sibling links resolve. |
 | Drive live apps for proof | Project `verify-*` skills first, then `rex` and `rex-mcp` for terminals and TUIs, `terminal-browser` or `browse` MCP for web UIs, and `hypruse` for Hyprland desktop GUIs. |
 
 ## Ambient exposure and permissions
 
-- OpenCode ignores `disable-model-invocation: true` in `SKILL.md` frontmatter and also scans `~/.claude/skills/` and `~/.agents/skills/`.
-- Manage Tier-2 suppression via `opencode.json` (`"permission": { "skill.<name>": "deny" }` or limiting symlinks in `~/.config/opencode/skills/` to Tier-1 skills) while reading Tier-2 skills directly by path when a playbook needs them.
-- Keep `~/.config/opencode/opencode.json` `instructions` pointed at `~/.config/nstack/nstack-models.md` only. Do not load `norb-mode/SKILL.md` unconditionally on trivial turns.
+- opencode ignores `disable-model-invocation: true` in `SKILL.md` frontmatter and also scans `~/.claude/skills/` and `~/.agents/skills/`.
+- Manage Tier-2 suppression via `opencode.json` using `"permission": { "skill.<name>": "deny" }`, or keep only Tier-1 skill links in `~/.config/opencode/skills/` through the `tier1-only-symlink` exposure mode. Read Tier-2 skills directly by path when a playbook needs them.
+- Keep the `~/.config/opencode/opencode.json` `instructions` field pointed at `<state-dir>/nstack-models.md` only. Do not load `norb-mode/SKILL.md` unconditionally on trivial turns.
+
+## Commands
+
+Run a scoped non-interactive task on the DeepSeek worker model with archived session history and automatic approval.
+
+```bash
+opencode run -m opencode-go/deepseek-v4.1-flash --archived --auto
+```
+
+Use this form for bounded implementation work. Keep interactive review and commits in a supervised session.
 
 ## Subagents and models
 
-- Load role bindings from `~/.config/nstack/nstack-models.md`.
-- Follow the opencode column of the spawn table (`opus` -> `claude-agent/opus`, `deepseek` -> `opencode-go/deepseek-v4.1-flash`, `neon` -> `agent: "gemini-neon"`, `agy-opus` -> `agent: "agy-opus"`). Shell bridge `ext-model` is not needed inside opencode.
+- Load role bindings from `<state-dir>/nstack-models.md`, linked at `~/.config/opencode/nstack-models.md`.
+- Follow the opencode column of the spawn table (`opus` to `claude-agent/opus`, `deepseek` to `opencode-go/deepseek-v4.1-flash`, `codex` to `openai/gpt-5-codex`, `neon` to `agent: "gemini-neon"`, and `agy-opus` to `agent: "agy-opus"`). The shell bridge `ext-model` is not needed inside opencode.
 
 ## Paths
 
-- Skills directory: `~/.config/opencode/skills/`.
-- Global config and rules: `~/.config/opencode/opencode.json` and `~/.config/opencode/AGENTS.md`.
+- Managed skills directory `~/.config/opencode/skills/`.
+- Repository skills `$NSTACK_DIR/skills/` and sync CLI `$NSTACK_DIR/scripts/nstack-sync.mjs`.
+- Global config and rules live in `~/.config/opencode/opencode.json` and `~/.config/opencode/AGENTS.md`.

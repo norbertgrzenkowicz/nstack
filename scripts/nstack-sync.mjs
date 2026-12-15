@@ -2,38 +2,36 @@
 
 import { execFileSync } from "node:child_process";
 import {
-  chmodSync,
-  cpSync,
   existsSync,
-  lstatSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
-  readlinkSync,
-  rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  PROVIDERS,
+  applySync,
+  buildInitialPacksConfig,
+  expandHome,
+  initStateDir,
+  parseProviderList,
+  renderShims,
+  runDoctor,
+} from "./lib/sync-core.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_SKILLS = join(REPO_ROOT, "skills");
-const REPO_AGENTS = join(REPO_ROOT, "agents");
-
-function expandHome(p) {
-  if (!p) return p;
-  if (p === "~") return homedir();
-  if (p.startsWith("~/")) return join(homedir(), p.slice(2));
-  return p;
-}
 
 function parseArgs(argv) {
   const opts = {
-    cmd: "doctor",
+    cmd: null,
     dryRun: false,
+    provider: null,
+    withAntigravity: false,
     withCursor: false,
+    force: false,
     configPath: null,
     stateDir: join(homedir(), ".config", "nstack"),
   };
@@ -41,13 +39,19 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dry-run") opts.dryRun = true;
+    else if (a === "--with-antigravity") opts.withAntigravity = true;
     else if (a === "--with-cursor") opts.withCursor = true;
+    else if (a === "--force") opts.force = true;
+    else if (a === "--provider" && argv[i + 1]) opts.provider = argv[++i];
     else if (a === "--config" && argv[i + 1]) opts.configPath = expandHome(argv[++i]);
     else if (a === "--state-dir" && argv[i + 1]) opts.stateDir = expandHome(argv[++i]);
     else if (a === "-h" || a === "--help") opts.cmd = "help";
-    else rest.push(a);
+    else if (a.startsWith("-")) {
+      console.error(`Unknown option: ${a}`);
+      opts.cmd = "help";
+    } else rest.push(a);
   }
-  if (opts.cmd !== "help" && rest[0]) opts.cmd = rest[0];
+  if (!opts.cmd) opts.cmd = rest[0] ?? "help";
   if (!opts.configPath) opts.configPath = join(opts.stateDir, "packs.json");
   return opts;
 }
@@ -56,267 +60,160 @@ function usage() {
   console.log(`Usage: nstack-sync.mjs <command> [options]
 
 Commands:
+  init            Create packs.json and nstack-models.md in the state directory
   update          Pull remote git packs and pin commits in packs.lock.json
   render          Build isolated per-pack shadow shims under <state-dir>/shims/<pack-id>/
-  apply           Sync nstack + enabled pack symlinks across configured harnesses
+  apply           Sync nstack and enabled pack symlinks across configured harnesses
   check-upstream  Check pinned git pack commits against remotes
   doctor          Audit live harness dirs for drift, duplicates, and broken symlinks
+  help            Print this message
 
 Options:
   --dry-run            Print planned changes without modifying disk
-  --with-cursor        Include optional Cursor harness export
+  --provider <list>    Comma-separated providers (claude-code, opencode, codex, antigravity, cursor) or all
+  --with-antigravity   Include optional Antigravity harness for this run
+  --with-cursor        Include optional Cursor harness for this run
+  --force              Overwrite existing files during init
   --config <path>      Override packs.json path (defaults to ~/.config/nstack/packs.json)
   --state-dir <path>   Override state directory (defaults to ~/.config/nstack)
 `);
 }
 
-function makeWritableRecursive(dir) {
-  if (!existsSync(dir)) return;
-  try {
-    chmodSync(dir, 0o755);
-  } catch {}
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    const st = lstatSync(p);
-    if (st.isSymbolicLink()) continue;
-    if (st.isDirectory()) makeWritableRecursive(p);
-    else {
-      try {
-        chmodSync(p, (st.mode & 0o111) ? 0o755 : 0o644);
-      } catch {}
-    }
+function ensureHarness(cfg, id) {
+  const provider = PROVIDERS[id];
+  cfg.harnesses = cfg.harnesses ?? {};
+  if (!cfg.harnesses[id]) {
+    const out = { enabled: true, skillsDir: provider.skillsDir };
+    if (provider.agentsDir) out.agentsDir = provider.agentsDir;
+    if (provider.configPath) out.configPath = provider.configPath;
+    if (provider.modelsTarget) out.modelsTarget = provider.modelsTarget;
+    out.dmiSupported = provider.dmiSupported;
+    out.exposureMode = provider.exposureMode;
+    out.extraAuditDirs = provider.extraAuditDirs ?? [];
+    cfg.harnesses[id] = out;
+  } else {
+    cfg.harnesses[id].enabled = true;
   }
-}
-
-function patchFrontmatter(text, { targetName, forceDmi, packId, sourcePath, tier1Orchestrator }) {
-  const m = text.match(/^(---\r?\n)([\s\S]*?)(\r?\n---)/);
-  if (!m) return text;
-  let fm = m[2];
-  if (targetName) {
-    if (/^name:/m.test(fm)) fm = fm.replace(/^name:.*$/m, `name: ${targetName}`);
-    else fm = `name: ${targetName}\n` + fm;
-  }
-  if (forceDmi === true) {
-    if (/^disable-model-invocation:/m.test(fm)) {
-      fm = fm.replace(/^disable-model-invocation:.*$/m, "disable-model-invocation: true");
-    } else {
-      fm = fm + "\ndisable-model-invocation: true";
-    }
-  }
-  const header = `<!-- nstack-shim: pack=${packId} source=${sourcePath} (do not edit; re-run nstack-sync render) -->\n`;
-  const orchestratorNote = tier1Orchestrator
-    ? `\n<!-- nstack-note: sibling skills in this pack use disable-model-invocation: true; open sibling SKILL.md files with Read directly rather than the Skill tool -->\n`
-    : "";
-  return m[1] + fm + m[3] + "\n" + header + orchestratorNote + text.slice(m[0].length).replace(/^\r?\n/, "");
 }
 
 function loadConfig(opts) {
   const fallback = join(REPO_ROOT, "templates", "packs.example.json");
   const path = existsSync(opts.configPath) ? opts.configPath : fallback;
   const cfg = JSON.parse(readFileSync(path, "utf8"));
-  if (opts.withCursor && cfg.harnesses?.cursor) cfg.harnesses.cursor.enabled = true;
+  if (opts.withAntigravity) ensureHarness(cfg, "antigravity");
+  if (opts.withCursor) ensureHarness(cfg, "cursor");
   return { cfg, path };
 }
 
-function resolvePackSkills(pack, stateDir) {
-  const resolved = [];
-  if (Array.isArray(pack.entries)) {
-    for (const e of pack.entries) {
-      if (e.expose === "workspace-only") continue;
-      const src = expandHome(e.path);
-      const name = e.name ?? src.split("/").pop();
-      const targetName = pack.rename?.[name] ?? name;
-      const isTier1 = e.dmi === false || (pack.tier1 ?? []).includes(targetName) || (pack.tier1 ?? []).includes(name);
-      resolved.push({ name, targetName, src, isTier1, needsShim: false });
+function selectedProviders(opts) {
+  const list = parseProviderList(opts.provider ?? undefined);
+  return list ? new Set(list) : null;
+}
+
+function nextStepSnippets(cfg, modelsPath, stateDir) {
+  const lines = [];
+  const home = homedir();
+  for (const id of ["claude-code", "opencode", "codex"]) {
+    const hCfg = cfg.harnesses?.[id];
+    if (!hCfg?.enabled) continue;
+    const provider = PROVIDERS[id];
+    const target = expandHome(provider.modelsTarget, home);
+    lines.push(`  ${id}:`);
+    lines.push("    link model rules");
+    lines.push(`      mkdir -p ${JSON.stringify(dirname(target))} && ln -sfn ${JSON.stringify(modelsPath)} ${JSON.stringify(target)}`);
+    if (id === "claude-code") {
+      lines.push("    add this line to ~/.claude/CLAUDE.md");
+      lines.push(`      Read ${target} for agent role model bindings.`);
+    } else if (id === "opencode") {
+      lines.push(`    set opencode.json instructions to ${target}`);
+      lines.push("      or add this line to ~/.config/opencode/AGENTS.md");
+      lines.push(`      Read ${target} for agent role model bindings.`);
+    } else {
+      lines.push("    add this line to ~/.codex/AGENTS.md");
+      lines.push(`      Read ${target} for agent role model bindings.`);
     }
-    return resolved;
+    lines.push(`    sync skills from ${stateDir}`);
+    lines.push(`      node scripts/nstack-sync.mjs apply --provider ${id}`);
   }
+  return lines.join("\n");
+}
 
-  let baseDir = null;
-  if (pack.kind === "git") {
-    const cloneDir = join(stateDir, "sources", pack.id);
-    if (existsSync(cloneDir)) baseDir = cloneDir;
-    else if (pack.localFallback && existsSync(expandHome(pack.localFallback))) baseDir = expandHome(pack.localFallback);
-  } else if (pack.path) {
-    baseDir = expandHome(pack.path);
+function cmdInit(opts) {
+  const res = initStateDir({
+    repoRoot: REPO_ROOT,
+    stateDir: opts.stateDir,
+    providers: opts.provider ?? undefined,
+    force: opts.force,
+    dryRun: opts.dryRun,
+  });
+  console.log(`init: stateDir=${opts.stateDir}${opts.dryRun ? " (dry-run)" : ""}`);
+  for (const p of res.created) console.log(`  created ${p}`);
+  for (const p of res.skipped) console.log(`  skipped ${p} (exists; pass --force to overwrite)`);
+  const cfg = existsSync(res.packsPath)
+    ? JSON.parse(readFileSync(res.packsPath, "utf8"))
+    : buildInitialPacksConfig(REPO_ROOT, opts.provider ?? undefined);
+  const snippets = nextStepSnippets(cfg, res.modelsPath, opts.stateDir);
+  if (snippets) {
+    console.log("next steps");
+    console.log(snippets);
   }
-  if (!baseDir) return resolved;
-
-  const skillsRoot = pack.skillsRoot && pack.skillsRoot !== "." ? join(baseDir, pack.skillsRoot) : baseDir;
-  if (!existsSync(skillsRoot)) return resolved;
-
-  const include = Array.isArray(pack.include) ? new Set(pack.include) : null;
-  const exclude = new Set(pack.exclude ?? []);
-  const tier1Set = new Set(pack.tier1 ?? []);
-  const hasPackShim = Boolean(pack.defaultDmi || (pack.rename && Object.keys(pack.rename).length > 0) || exclude.size > 0);
-
-  for (const name of readdirSync(skillsRoot).sort()) {
-    if (exclude.has(name)) continue;
-    if (include && !include.has(name)) continue;
-    const src = join(skillsRoot, name);
-    if (!existsSync(join(src, "SKILL.md"))) continue;
-    const targetName = pack.rename?.[name] ?? name;
-    const isTier1 = tier1Set.has(name) || tier1Set.has(targetName) || pack.defaultDmi === false;
-    resolved.push({ name, targetName, src, isTier1, needsShim: hasPackShim });
-  }
-  return resolved;
 }
 
 function cmdRender(opts) {
   const { cfg, path } = loadConfig(opts);
   const shimsRoot = join(opts.stateDir, "shims");
+  const res = renderShims(cfg, {
+    stateDir: opts.stateDir,
+    homeDir: homedir(),
+    dryRun: opts.dryRun,
+  });
   console.log(`render: config=${path} shims=${shimsRoot}${opts.dryRun ? " (dry-run)" : ""}`);
-
-  let renderedCount = 0;
-  for (const pack of cfg.packs ?? []) {
-    const entries = resolvePackSkills(pack, opts.stateDir);
-    const packUsesShims = entries.some((e) => e.needsShim);
-    if (!packUsesShims) continue;
-
-    const packShimRoot = join(shimsRoot, pack.id);
-    if (!opts.dryRun) {
-      if (existsSync(packShimRoot)) {
-        makeWritableRecursive(packShimRoot);
-        rmSync(packShimRoot, { recursive: true, force: true });
-      }
-      mkdirSync(packShimRoot, { recursive: true });
-    }
-
-    for (const entry of entries) {
-      const dst = join(packShimRoot, entry.targetName);
-      renderedCount++;
-      if (opts.dryRun) {
-        console.log(`  [shim] ${pack.id}/${entry.targetName} <- ${entry.src} (dmi=${!entry.isTier1})`);
-        continue;
-      }
-      mkdirSync(dst, { recursive: true });
-      const rawSkill = readFileSync(join(entry.src, "SKILL.md"), "utf8");
-      const patched = patchFrontmatter(rawSkill, {
-        targetName: entry.targetName !== entry.name ? entry.targetName : null,
-        forceDmi: !entry.isTier1,
-        packId: pack.id,
-        sourcePath: entry.src,
-        tier1Orchestrator: entry.isTier1 && entries.some((s) => !s.isTier1),
-      });
-      writeFileSync(join(dst, "SKILL.md"), patched, "utf8");
-      chmodSync(join(dst, "SKILL.md"), 0o444);
-
-      for (const child of readdirSync(entry.src)) {
-        if (child === "SKILL.md") continue;
-        const cSrc = join(entry.src, child);
-        const cDst = join(dst, child);
-        if (child === "scripts" && pack.copyScripts) {
-          cpSync(cSrc, cDst, { recursive: true });
-        } else {
-          symlinkSync(cSrc, cDst);
-        }
-      }
-      chmodSync(dst, 0o555);
-    }
-    if (!opts.dryRun) chmodSync(packShimRoot, 0o555);
-  }
-  console.log(`render: processed ${renderedCount} shimmed skill(s)`);
-}
-
-function collectDesiredLinks(cfg, stateDir) {
-  const desired = new Map();
-  // Core nstack skills
-  for (const name of readdirSync(REPO_SKILLS).sort()) {
-    const dir = join(REPO_SKILLS, name);
-    if (!existsSync(join(dir, "SKILL.md"))) continue;
-    const text = readFileSync(join(dir, "SKILL.md"), "utf8");
-    const isTier1 = !/^disable-model-invocation:\s*true\b/m.test(text);
-    desired.set(name, { target: dir, isTier1, origin: "nstack" });
-  }
-  // External packs
-  for (const pack of cfg.packs ?? []) {
-    const entries = resolvePackSkills(pack, stateDir);
-    for (const e of entries) {
-      const target = e.needsShim ? join(stateDir, "shims", pack.id, e.targetName) : e.src;
-      if (desired.has(e.targetName)) {
-        throw new Error(`Skill name collision on "${e.targetName}" between ${desired.get(e.targetName).origin} and ${pack.id}`);
-      }
-      desired.set(e.targetName, { target, isTier1: e.isTier1, origin: pack.id });
+  if (opts.dryRun) {
+    for (const detail of res.details) {
+      for (const slug of detail.skills) console.log(`  [shim] ${detail.id}/${slug}`);
     }
   }
-  return desired;
+  console.log(`render: processed ${res.renderedCount} shimmed skill(s)`);
 }
 
 function cmdApply(opts) {
-  const { cfg, path } = loadConfig(opts);
-  const desired = collectDesiredLinks(cfg, opts.stateDir);
-  const tier1 = [...desired.entries()].filter(([, v]) => v.isTier1).map(([k]) => k);
-  const budget = cfg.tier1Budget ?? 15;
-  if (tier1.length > budget) {
-    console.error(`FAIL Tier-1 count (${tier1.length}) exceeds tier1Budget (${budget}): ${tier1.join(", ")}`);
+  const { cfg } = loadConfig(opts);
+  const only = selectedProviders(opts);
+  let res;
+  try {
+    res = applySync(cfg, {
+      repoSkillsDir: REPO_SKILLS,
+      stateDir: opts.stateDir,
+      homeDir: homedir(),
+      dryRun: opts.dryRun,
+      onlyProviders: only,
+    });
+  } catch (err) {
+    console.error(`FAIL ${err.message}`);
     process.exit(1);
   }
-
-  const ledgerPath = join(opts.stateDir, "managed-links.json");
-  const prevLedger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, "utf8")) : { harnesses: {} };
-  const nextLedger = { updatedAt: new Date().toISOString(), config: path, harnesses: {} };
-
-  for (const [hName, hCfg] of Object.entries(cfg.harnesses ?? {})) {
-    if (!hCfg.enabled) continue;
-    const skillsDir = expandHome(hCfg.skillsDir);
-    const tier1Only = hCfg.exposureMode === "tier1-only-symlink";
-    const managed = [];
-    if (!opts.dryRun) mkdirSync(skillsDir, { recursive: true });
-
-    for (const [slug, info] of desired) {
-      if (tier1Only && !info.isTier1) continue;
-      if (!existsSync(info.target)) continue;
-      const linkPath = join(skillsDir, slug);
-      managed.push(slug);
-      if (opts.dryRun) {
-        console.log(`  [${hName}] ${linkPath} -> ${info.target}`);
-        continue;
+  if (opts.dryRun) {
+    for (const [name, hPlan] of Object.entries(res.harnesses)) {
+      for (const link of hPlan.desiredLinks) {
+        console.log(`  [${name}] ${link.linkPath} -> ${link.target}`);
       }
-      if (existsSync(linkPath) || lstatSafe(linkPath)) {
-        const st = lstatSync(linkPath);
-        if (st.isSymbolicLink()) {
-          if (readlinkSync(linkPath) === info.target) continue;
-          rmSync(linkPath);
-        } else {
-          console.warn(`WARN [${hName}] skipping non-symlink existing path ${linkPath}`);
-          continue;
-        }
-      }
-      symlinkSync(info.target, linkPath);
-    }
-
-    // Prune previously managed links no longer desired
-    const prevList = prevLedger.harnesses?.[hName] ?? [];
-    for (const oldSlug of prevList) {
-      if (managed.includes(oldSlug)) continue;
-      const oldPath = join(skillsDir, oldSlug);
-      if (lstatSafe(oldPath)?.isSymbolicLink()) {
-        if (opts.dryRun) console.log(`  [${hName}] prune ${oldPath}`);
-        else rmSync(oldPath);
+      for (const prune of hPlan.toPrune) {
+        console.log(`  [${name}] prune ${prune.linkPath}`);
       }
     }
-    nextLedger.harnesses[hName] = managed.sort();
   }
-
-  if (!opts.dryRun) {
-    mkdirSync(opts.stateDir, { recursive: true });
-    writeFileSync(ledgerPath, JSON.stringify(nextLedger, null, 2) + "\n", "utf8");
-  }
-  console.log(`apply: ${desired.size} skills resolved (${tier1.length} Tier-1 ambient, cap ${budget})${opts.dryRun ? " [dry-run]" : ""}`);
-}
-
-function lstatSafe(p) {
-  try {
-    return lstatSync(p);
-  } catch {
-    return null;
-  }
+  for (const warning of res.warnings) console.log(`WARN ${warning}`);
+  console.log(
+    `apply: ${res.desiredCount} skills resolved (${res.tier1.length} Tier-1 ambient, cap ${res.budget})${opts.dryRun ? " [dry-run]" : ""}`,
+  );
 }
 
 function cmdUpdate(opts) {
   const { cfg } = loadConfig(opts);
   const lockPath = join(opts.stateDir, "packs.lock.json");
-  const lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, "utf8")) : { lockVersion: 1, packs: {} };
+  const lock = existsSync(lockPath)
+    ? JSON.parse(readFileSync(lockPath, "utf8"))
+    : { lockVersion: 1, packs: {} };
   const sourcesDir = join(opts.stateDir, "sources");
   if (!opts.dryRun) mkdirSync(sourcesDir, { recursive: true });
 
@@ -328,21 +225,37 @@ function cmdUpdate(opts) {
       continue;
     }
     if (!existsSync(dst)) {
-      execFileSync("git", ["clone", "--depth", "1", "--branch", pack.ref ?? "main", pack.url, dst], { stdio: "inherit" });
+      execFileSync(
+        "git",
+        ["clone", "--depth", "1", "--branch", pack.ref ?? "main", pack.url, dst],
+        { stdio: "inherit" },
+      );
     } else {
       execFileSync("git", ["-C", dst, "pull", "--ff-only"], { stdio: "inherit" });
     }
-    const sha = execFileSync("git", ["-C", dst, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-    lock.packs[pack.id] = { url: pack.url, ref: pack.ref ?? "main", commit: sha, updatedAt: new Date().toISOString() };
+    const sha = execFileSync("git", ["-C", dst, "rev-parse", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+    lock.packs[pack.id] = {
+      url: pack.url,
+      ref: pack.ref ?? "main",
+      commit: sha,
+      updatedAt: new Date().toISOString(),
+    };
   }
-  if (!opts.dryRun) writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n", "utf8");
+  if (!opts.dryRun) {
+    mkdirSync(opts.stateDir, { recursive: true });
+    writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`, "utf8");
+  }
   console.log(`update: completed${opts.dryRun ? " (dry-run)" : ""}`);
 }
 
 function cmdCheckUpstream(opts) {
   const { cfg } = loadConfig(opts);
   const lockPath = join(opts.stateDir, "packs.lock.json");
-  const lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, "utf8")) : { packs: {} };
+  const lock = existsSync(lockPath)
+    ? JSON.parse(readFileSync(lockPath, "utf8"))
+    : { packs: {} };
   for (const pack of cfg.packs ?? []) {
     if (pack.kind !== "git") continue;
     const pinned = lock.packs?.[pack.id]?.commit ?? "(unpinned)";
@@ -352,42 +265,35 @@ function cmdCheckUpstream(opts) {
 
 function cmdDoctor(opts) {
   const { cfg, path } = loadConfig(opts);
-  console.log(`doctor: config=${path} stateDir=${opts.stateDir}`);
-  let issues = 0;
-  for (const [hName, hCfg] of Object.entries(cfg.harnesses ?? {})) {
-    if (!hCfg.enabled) continue;
-    const dirs = [expandHome(hCfg.skillsDir), ...(hCfg.extraAuditDirs ?? []).map(expandHome)];
-    const seen = new Map();
-    for (const d of dirs) {
-      if (!existsSync(d)) continue;
-      for (const name of readdirSync(d).sort()) {
-        if (name.startsWith(".")) continue;
-        const p = join(d, name);
-        const st = lstatSafe(p);
-        if (st?.isSymbolicLink() && !existsSync(p)) {
-          console.log(`FAIL [${hName}] broken symlink: ${p} -> ${readlinkSync(p)}`);
-          issues++;
-          continue;
-        }
-        if (seen.has(name)) {
-          console.log(`WARN [${hName}] duplicate "${name}" in ${seen.get(name)} and ${d}`);
-          issues++;
-        } else {
-          seen.set(name, d);
-        }
-      }
+  let doctorCfg = cfg;
+  const only = selectedProviders(opts);
+  if (only) {
+    const harnesses = {};
+    for (const [name, hCfg] of Object.entries(cfg.harnesses ?? {})) {
+      if (only.has(name)) harnesses[name] = hCfg;
     }
+    doctorCfg = { ...cfg, harnesses };
   }
-  const extModel = expandHome("~/.claude/bin/ext-model");
-  if (!existsSync(extModel)) console.log(`NOTE ~/.claude/bin/ext-model not visible in current environment`);
-  console.log(`doctor: ${issues} issue(s)`);
-  process.exit(issues > 0 ? 1 : 0);
+  const res = runDoctor(doctorCfg, {
+    stateDir: opts.stateDir,
+    homeDir: homedir(),
+  });
+  console.log(`doctor: config=${path} stateDir=${opts.stateDir}`);
+  for (const issue of res.issues) {
+    const tag = issue.level === "error" ? "FAIL" : "WARN";
+    console.log(`${tag} [${issue.harness}] ${issue.message}`);
+  }
+  console.log(`doctor: ${res.issues.length} issue(s)`);
+  process.exit(res.ok ? 0 : 1);
 }
 
 const opts = parseArgs(process.argv.slice(2));
 switch (opts.cmd) {
   case "help":
     usage();
+    break;
+  case "init":
+    cmdInit(opts);
     break;
   case "update":
     cmdUpdate(opts);

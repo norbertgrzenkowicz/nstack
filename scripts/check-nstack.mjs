@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, posix, relative, resolve } from "node:path";
@@ -75,6 +76,7 @@ const LINK_RE = /\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g;
 
 const args = new Set(process.argv.slice(2));
 const checkInstalled = args.has("--check-installed");
+const strictOss = args.has("--strict-oss");
 const phaseArg = [...process.argv.slice(2)].find((a) => a.startsWith("--phase="));
 const phase = phaseArg ? Number(phaseArg.split("=")[1]) : 6;
 
@@ -253,6 +255,12 @@ if (existsSync(TEMPLATE_PACKS)) {
     const cfg = JSON.parse(readFileSync(TEMPLATE_PACKS, "utf8"));
     const seen = new Map(skills.map((s) => [s, "nstack"]));
     for (const pack of cfg.packs ?? []) {
+      if (String(pack.license ?? "").toUpperCase() !== "MIT") {
+        fail(
+          3,
+          `templates/packs.example.json pack "${pack.id}" must use an MIT license (got ${JSON.stringify(pack.license ?? "")})`,
+        );
+      }
       const names = [];
       if (Array.isArray(pack.include)) names.push(...pack.include);
       if (Array.isArray(pack.entries)) {
@@ -405,12 +413,16 @@ if (phase >= 4) {
 
 // Gate 8: Harness adapter coverage
 if (phase >= 3) {
-  const requiredAdapters = ["claude-code.md", "antigravity.md", "opencode.md"];
+  const requiredAdapters = ["claude-code.md", "opencode.md", "codex.md"];
   const adapterTexts = new Map();
   for (const name of requiredAdapters) {
     const fp = join(HARNESS_DIR, name);
     if (!existsSync(fp)) fail(8, `docs/harness/${name} is missing`);
     else adapterTexts.set(name, readFileSync(fp, "utf8"));
+  }
+  const optionalAntigravity = join(HARNESS_DIR, "antigravity.md");
+  if (existsSync(optionalAntigravity)) {
+    adapterTexts.set("antigravity.md", readFileSync(optionalAntigravity, "utf8"));
   }
   const usedTerms = new Set();
   for (const s of skills) {
@@ -454,6 +466,33 @@ for (const fp of allFiles) {
         if (!isRoutingDoc) {
           fail(9, `${rel} contains unverified/private pack marker "${marker.replace(/\n/g, "\\n")}"`);
         }
+      }
+    }
+  }
+}
+if (strictOss) {
+  const leakExempt = new Set(["LICENSE", "NOTICE.md", "scripts/check-nstack.mjs"]);
+  const leaks = ["/home/norbert", "calxd", "yapper", "pay2sleep", "job-applier"];
+  let tracked = [];
+  try {
+    tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
+      .split(/\r?\n/)
+      .filter(Boolean);
+  } catch (err) {
+    fail(9, `--strict-oss could not list tracked files: ${err.message}`);
+  }
+  for (const rel of tracked) {
+    if (leakExempt.has(rel)) continue;
+    const abs = join(ROOT, rel);
+    if (!existsSync(abs)) continue;
+    const st = lstatSync(abs);
+    if (st.isSymbolicLink() || !st.isFile()) continue;
+    const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
+    if (BINARY_EXTS.has(ext)) continue;
+    const text = readFileSync(abs, "utf8").toLowerCase();
+    for (const leak of leaks) {
+      if (text.includes(leak)) {
+        fail(9, `${rel} contains private workstation leak "${leak}"`);
       }
     }
   }
