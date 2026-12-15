@@ -1,0 +1,22 @@
+{
+  "name": "nstack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Open-source multi-provider agent skills, playbooks, and tear testing workflows for Claude Code, opencode, and Codex.",
+  "scripts": {
+    "check": "node scripts/check-nstack.mjs",
+    "test:watch-pr": "bun --cwd skills/norb-mode/scripts test",
+    "typecheck:watch-pr": "bun run --cwd skills/norb-mode/scripts typecheck",
+    "test:pbt": "bun test tests/",
+    "test:tear": "bunx tear test tests/nstack-sync.tear.ts --runs 100",
+    "test:all": "node scripts/check-nstack.mjs && bun run --cwd skills/norb-mode/scripts typecheck && bun --cwd skills/norb-mode/scripts test && bun test tests/ && bunx tear test tests/nstack-sync.tear.ts --runs 100",
+    "sync:render": "node scripts/nstack-sync.mjs render",
+    "sync:apply": "node scripts/nstack-sync.mjs apply",
+    "sync:doctor": "node scripts/nstack-sync.mjs doctor"
+  },
+  "devDependencies": {
+    "@anomaly/tear": "^0.3.1"
+  }
+}

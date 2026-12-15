@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun install --cwd skills/norb-mode/scripts --frozen-lockfile
+      - run: node scripts/check-nstack.mjs
+      - run: bun run --cwd skills/norb-mode/scripts typecheck
+      - run: bun --cwd skills/norb-mode/scripts test
+      - run: bun test tests/
+      - run: bunx tear test tests/nstack-sync.tear.ts --runs 100
