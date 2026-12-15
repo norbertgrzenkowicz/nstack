@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "tier1Budget": 15,
+  "harnesses": {
+    "claude-code": {
+      "enabled": true,
+      "skillsDir": "~/.claude/skills",
+      "agentsDir": "~/.claude/agents",
+      "modelsTarget": "~/.claude/rules/nstack-models.md",
+      "dmiSupported": true
+    },
+    "antigravity": {
+      "enabled": true,
+      "skillsDir": "~/.gemini/config/skills",
+      "extraAuditDirs": [
+        "~/.gemini/skills",
+        "~/.agents/skills",
+        "~/.gemini/config/plugins/obsidian/skills"
+      ],
+      "dmiSupported": true
+    },
+    "opencode": {
+      "enabled": true,
+      "skillsDir": "~/.config/opencode/skills",
+      "configPath": "~/.config/opencode/opencode.json",
+      "dmiSupported": false,
+      "exposureMode": "tier1-only-symlink"
+    },
+    "cursor": {
+      "enabled": false,
+      "skillsDir": "~/.cursor/skills",
+      "modelsTarget": "~/.cursor/rules/nstack-models.mdc",
+      "dmiSupported": true
+    }
+  },
+  "packs": [
+    {
+      "id": "emilkowalski",
+      "kind": "git",
+      "url": "https://github.com/emilkowalski/skills.git",
+      "ref": "main",
+      "skillsRoot": "skills",
+      "license": "MIT",
+      "defaultDmi": true,
+      "tier1": ["emil-design-eng"],
+      "include": [
+        "animate",
+        "animate-expo",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "ask-sonner",
+        "break-ui",
+        "choreograph",
+        "emil-design-eng",
+        "find-animation-opportunities",
+        "fix-layout-shift",
+        "gestures",
+        "improve-animations",
+        "interrupt-ui",
+        "learn-taste",
+        "mobile-native",
+        "pick-ui-library",
+        "prototype",
+        "remove-animations",
+        "review-animations",
+        "write-swift"
+      ],
+      "rename": {
+        "prototype": "emil-prototype"
+      },
+      "exclude": ["ask-emil"]
+    },
+    {
+      "id": "jakubkrehel",
+      "kind": "local",
+      "path": "~/.config/nstack/sources/jakubkrehel",
+      "skillsRoot": ".",
+      "license": "UNVERIFIED",
+      "optional": true,
+      "defaultDmi": true,
+      "tier1": ["better-interface"],
+      "include": [
+        "better-accessibility",
+        "better-colors",
+        "better-interface",
+        "better-layout",
+        "better-typography",
+        "better-ui",
+        "better-writing",
+        "break",
+        "build-design",
+        "explain-interface",
+        "interface-review",
+        "state-machine",
+        "teardown",
+        "variant"
+      ]
+    },
+    {
+      "id": "marketingskills",
+      "kind": "git",
+      "url": "https://github.com/coreyhaines31/marketingskills.git",
+      "ref": "main",
+      "localFallback": "~/Projects/marketingskills",
+      "skillsRoot": "skills",
+      "license": "MIT",
+      "defaultDmi": true,
+      "tier1": [],
+      "include": ["aso", "paywalls", "pricing", "launch"]
+    },
+    {
+      "id": "obsidian",
+      "kind": "local",
+      "path": "~/.config/nstack/sources/obsidian",
+      "skillsRoot": ".",
+      "license": "UNVERIFIED",
+      "optional": true,
+      "defaultDmi": true,
+      "tier1": ["obsidian-cli"],
+      "include": [
+        "obsidian-markdown",
+        "obsidian-cli",
+        "defuddle",
+        "obsidian-bases",
+        "json-canvas",
+        "obsidian-headless",
+        "knap"
+      ]
+    },
+    {
+      "id": "omarchy",
+      "kind": "system",
+      "path": "/usr/share/omarchy/default/agents/skills",
+      "skillsRoot": ".",
+      "license": "SYSTEM",
+      "optional": true,
+      "defaultDmi": false,
+      "tier1": ["omarchy", "omarchy-app", "diagnose-crash"],
+      "include": ["omarchy", "omarchy-app", "diagnose-crash"]
+    },
+    {
+      "id": "norbert-tools",
+      "kind": "local",
+      "license": "MIXED",
+      "optional": true,
+      "entries": [
+        { "name": "rex", "path": "~/.claude/skills/rex", "dmi": false, "expose": "global", "note": "Owned by rex skill setup" },
+        { "name": "rexviz", "path": "~/.config/nstack/sources/norbert-tools/rexviz", "dmi": false, "expose": "global" },
+        { "name": "hypruse", "path": "~/.config/nstack/sources/norbert-tools/hypruse", "dmi": false, "expose": "global", "license": "MIT" },
+        { "name": "terminal-browser", "path": "~/.local/share/terminal-browser/app/skills/default/terminal-browser", "dmi": false, "expose": "global" },
+        { "name": "synthetic-panel", "path": "~/Projects/synthetic-panel/opencode/skills/synthetic-panel", "dmi": false, "expose": "global", "license": "MIT" },
+        { "name": "extract-taste", "path": "~/.config/nstack/sources/norbert-tools/extract-taste", "dmi": true, "expose": "global" }
+      ]
+    },
+    {
+      "id": "calxd-pipelines",
+      "kind": "project",
+      "license": "PRIVATE",
+      "optional": true,
+      "defaultDmi": true,
+      "tier1": [],
+      "entries": [
+        { "name": "calxd-slideshow-farm", "path": "~/Projects/yapper/.agents/skills/calxd-slideshow-farm", "expose": "global" },
+        { "name": "john-slides", "path": "~/Projects/yapper/.agents/skills/john-slides", "expose": "global" },
+        { "name": "tiktok-poster", "path": "~/Projects/yapper/.agents/skills/tiktok-poster", "expose": "global" },
+        { "name": "reel-editor", "path": "~/Projects/yapper/.agents/skills/reel-editor", "expose": "global", "note": "Move from worktrees/calxd-reels to yapper main first" },
+        { "name": "reel-poster", "path": "~/Projects/yapper/.agents/skills/reel-poster", "expose": "global", "note": "Move from worktrees/reel-poster to yapper main first" },
+        { "name": "ai-ugc-persona", "path": "~/Projects/pay2sleep/.agents/skills/ai-ugc-persona", "expose": "global" },
+        { "name": "ai-ugc-pipeline", "path": "~/Projects/pay2sleep/.agents/skills/ai-ugc-pipeline", "expose": "global" },
+        { "name": "job-applier", "path": "~/Projects/job-applier/.agents/skills/job-applier", "expose": "workspace-only" },
+        { "name": "setup-job-applier", "path": "~/Projects/job-applier/.agents/skills/setup-job-applier", "expose": "workspace-only" }
+      ]
+    }
+  ]
+}

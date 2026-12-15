@@ -196,7 +196,10 @@ if (phase >= 3) {
     if (rel.startsWith("skills/statechart/scripts/test/corpus/")) continue;
     const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
     if (BINARY_EXTS.has(ext)) continue;
-    const text = readFileSync(fp, "utf8");
+    let text = readFileSync(fp, "utf8");
+    if (rel === "README.md") {
+      text = text.replace(/^Forked from Lauren Tan's `pstack`.*$/m, "");
+    }
     for (const { label, re } of BRAND_CHECKS) {
       re.lastIndex = 0;
       const m = text.match(re);
@@ -212,7 +215,10 @@ if (phase >= 3) {
     if (rel.startsWith("skills/statechart/scripts/test/corpus/")) continue;
     const ext = rel.includes(".") ? "." + rel.split(".").pop().toLowerCase() : "";
     if (BINARY_EXTS.has(ext)) continue;
-    const text = readFileSync(fp, "utf8");
+    let text = readFileSync(fp, "utf8");
+    if (rel === "README.md") {
+      text = text.replace(/^Forked from Lauren Tan's `pstack`.*$/m, "");
+    }
     for (const { label, re } of BRAND_CHECKS) {
       re.lastIndex = 0;
       const m = text.match(re);

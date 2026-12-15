@@ -1,160 +1,72 @@
 ---
 name: norb-help
-description: Guides users through nstack setup, /norb-mode, and picking the skill, playbook, or principle for a task. Type /norb-help with a question.
+description: Router and quick reference across nstack skills, playbooks, principles, and external packs (Emil Kowalski, Jakub Krehel, marketingskills, Obsidian, Rex, Omarchy). Type /norb-help with a question.
 disable-model-invocation: true
 ---
 
 # Norb help
 
-Answer the user's question about nstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a nstack run spends real tokens, so let them send the prompt.
+**Goal.** Answer Norbert's question about `nstack` or his external skill packs concisely, recommend the exact skill or playbook, and hand back one ready-to-send prompt without starting a full work run.
 
-A message that asks for work, such as "use nstack to fix this bug", is not a help question. Read [`norb-mode`](../norb-mode/SKILL.md), do the work under it, and mention once that a Custom Mode keeps it on.
+If the message asks to do real work ("use norb-mode to fix X"), skip help mode, open `../norb-mode/SKILL.md`, and run the task.
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/nstack/` followed by its path.
+Read docs directly from `~/Projects/nstack/` (`~/Projects/nstack/README.md`, `~/Projects/nstack/docs/guide/`, `~/Projects/nstack/docs/harness/`) rather than relative `../../` paths so lookups work identically through harness symlinks.
 
-## Find out what they need
+## Setup and harnesses
 
-Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one multiple-choice question with these options, then answer only the section they pick:
+- Canonical repo: `~/Projects/nstack` (local MIT fork).
+- Shared model config: `~/.config/nstack/nstack-models.md` (edited via `/setup-nstack`, shared by Claude Code, Antigravity, and opencode).
+- External pack registry: `~/.config/nstack/packs.json` synced via `node ~/Projects/nstack/scripts/nstack-sync.mjs`.
+- `norb-mode` is opt-in via `/norb-mode` for non-trivial work, not loaded on trivial turns.
+- Context-window hygiene guide: read [`references/phase-boundaries.md`](references/phase-boundaries.md) when deciding between continuing, `/clear`, handoff (`pause-safely`), delegating, or `/compact`.
 
-- Get set up
-- Start a task with `/norb-mode`
-- Pick a skill for a situation
-- Fix a run that went wrong
-- Make nstack my own
+## Pick a skill or playbook by domain
 
-Check the state that changes the answer, and mention it only when it does:
+### Core and cross-domain
+- Non-trivial task across any domain: [`/norb-mode`](../norb-mode/SKILL.md) (routes to all 28 playbooks) or [`/figure-it-out`](../figure-it-out/SKILL.md) for bespoke cross-cutting runs.
+- Align on requirements or explore decisions before building: [`/grill-me`](../grill-me/SKILL.md), [`/grill-with-docs`](../grill-with-docs/SKILL.md) (updates `GLOSSARY.md` and ADRs), [`/grilling`](../grilling/SKILL.md), [`/to-questionnaire`](../to-questionnaire/SKILL.md), [`/in-your-own-words`](../in-your-own-words/SKILL.md).
+- Sharpen prompts or learn expert domain vocabulary: [`/sharpen`](../sharpen/SKILL.md), [`/reframe`](../reframe/SKILL.md).
+- Parallel exploration, bakeoffs, or adversarial checks: [`/arena`](../arena/SKILL.md), [`/swarm`](../swarm/SKILL.md), [`/interrogate`](../interrogate/SKILL.md).
+- Catch up, recall context, compress replies, or log unattended work: [`/ketchup`](../ketchup/SKILL.md), [`/ketchup-video`](../ketchup-video/SKILL.md), [`/recall`](../recall/SKILL.md), [`/bruhh`](../bruhh/SKILL.md), [`/show-me-your-work`](../show-me-your-work/SKILL.md).
+- Improve skills, repo guardrails, or prune agent prose: [`/reflect`](../reflect/SKILL.md), [`/correct`](../correct/SKILL.md), [`/no-prose`](../no-prose/SKILL.md), [`/writing-for-agents`](../writing-for-agents/SKILL.md), [`/setup-nstack`](../setup-nstack/SKILL.md).
+- Learn a new skill over multiple sessions: [`/tutor`](../tutor/SKILL.md) (stateful HTML lessons and quizzes). Explain one codebase or system plainly in one session: [`/teach`](../teach/SKILL.md).
 
-- No `~/.cursor/rules/nstack-models.md` means `/setup-nstack` hasn't run for this user, so every role uses its default model.
-- No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-verification-skill` when the question is about proving a change works.
-- No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/maintain-formal-verification-skill` if the question touches that code.
+### Engineering and release engineering
+- Understand code or history: [`/how`](../how/SKILL.md), [`/why`](../why/SKILL.md), [`/blast-radius`](../blast-radius/SKILL.md).
+- Design deep modules and domain models: [`/architect`](../architect/SKILL.md), [`/codebase-design`](../codebase-design/SKILL.md), [`/domain-modeling`](../domain-modeling/SKILL.md), [`/improve-codebase-architecture`](../improve-codebase-architecture/SKILL.md), [`/typescript-best-practices`](../typescript-best-practices/SKILL.md).
+- Testing, verification, formal methods, and setup wizards: [`/tdd`](../tdd/SKILL.md), [`/benchmark-checklist`](../benchmark-checklist/SKILL.md), [`/no-comments`](../no-comments/SKILL.md), [`/create-verification-skill`](../create-verification-skill/SKILL.md), [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md), [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md), [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md), [`/statechart`](../statechart/SKILL.md), [`/wizard`](../wizard/SKILL.md).
+- Playbooks via `/norb-mode`: `feature`, `bug-fix`, `refactoring`, `perf-issue`, `runtime-forensics`, `trace-forensics`, `release-cut`, `opening-a-pr`, `babysit`, `shipping`, `autopilot-full`, `autopilot-stack`, `worktree-cleanup`.
+- External tools (`packs.json`): `rex`, `rexviz`, `terminal-browser`, `hypruse`, `omarchy`, `omarchy-app`, `diagnose-crash`.
 
-When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
+### Writing articles and docs
+- Playbook via `/norb-mode`: `writing-article`.
+- Explore and shape drafts: [`/writing-fragments`](../writing-fragments/SKILL.md) (raw explore), [`/writing-beats`](../writing-beats/SKILL.md) (narrative prerequisite tracking), [`/writing-shape`](../writing-shape/SKILL.md) (paragraph cut tests).
+- Polish and docs sites: [`/unslop`](../unslop/SKILL.md), [`/technical-writing`](../technical-writing/SKILL.md), [`/perfect-docs`](../perfect-docs/SKILL.md).
+- External vault tools (`packs.json`): `obsidian-cli`, `obsidian-markdown`, `defuddle` (optional `obsidian-bases`, `json-canvas`, `obsidian-headless`, `knap`).
 
-- Now: give them `/setup-nstack` to type, and answer their question too.
-- Later: answer their question, and add one line saying every role keeps its default model until they run `/setup-nstack`.
+### Video and YouTube
+- Playbook via `/norb-mode`: `video-production` (and [`/ketchup-video`](../ketchup-video/SKILL.md) for chat slide videos).
+- External project pipelines (`packs.json`, Tier 2): `reel-editor`, `reel-poster`, `calxd-slideshow-farm`, `john-slides`, `tiktok-poster`, `ai-ugc-persona`, `ai-ugc-pipeline`, plus `teardown` for exploded technical diagrams and `synthetic-panel` for hook pre-screens.
 
-## Get set up
+### Design and UI craft
+- Playbooks via `/norb-mode`: `design-ui` (guided by `../norb-mode/references/precedence.md`), `visual-parity` (code-to-code pixel diff), `prototype`.
+- External Emil Kowalski pack (`packs.json`): `emil-design-eng` (Tier 1), `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `choreograph`, `emil-prototype`, `find-animation-opportunities`, `fix-layout-shift`, `gestures`, `improve-animations`, `interrupt-ui`, `learn-taste`, `mobile-native`, `pick-ui-library`, `remove-animations`, `review-animations`, `write-swift`.
+- External Jakub Krehel pack (`packs.json`): `better-interface` (Tier 1), `better-accessibility`, `better-colors`, `better-layout`, `better-typography`, `better-ui`, `better-writing`, `interface-review`, `build-design`, `explain-interface`, `state-machine`, `teardown`, `variant`, `break`.
+- External visual taste capture: `extract-taste`.
 
-1. Install with `/add-plugin nstack` in chat, or from Customize in the sidebar.
-2. Run [`/setup-nstack`](../setup-nstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
-3. Start a real task with `/norb-mode`, a goal, and a check that can pass or fail.
+### Marketing and entrepreneurship
+- Playbooks via `/norb-mode`: `marketing-campaign` and `venture-bet`.
+- External MIT `marketingskills` cherry-picks (`packs.json`): `aso`, `paywalls`, `pricing`, `launch`.
+- External synthetic audience pre-testing: `synthetic-panel`.
 
-Installing changes nothing until the user invokes a skill. Only `/setup-nstack` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+## Close calls and disambiguation
 
-If cost is the worry, say where the tokens go and how to spend fewer. nstack spends extra tokens on subagents and review panels. Rerun `/setup-nstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/norb-mode` for work that needs rigor.
-
-nstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install nstack@cursor-plugins`. There, each command takes a `nstack:` prefix, such as `/nstack:norb-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
-
-Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/norb-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there.
-
-## Start a task with `/norb-mode`
-
-`/norb-mode` matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-norb-mode.md) has examples.
-
-Whether `/norb-mode` stays on depends on how the user starts it:
-
-- Enter on `/norb-mode` attaches the skill to one message. It fades as the chat moves on.
-- Option+Enter on Mac or Alt+Enter on Windows, or Use as Mode from the skill entry, makes it a Custom Mode. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
-- Cursor's docs list Custom Modes in the Agents Window and the CLI. Elsewhere, start each new task with `/norb-mode`.
-
-Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/norb-mode` already uses `norb-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "norb-agent"`.
-
-## Pick a skill
-
-The default answer is `/norb-mode`, which runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
-
-| The user wants to | Skill |
-|---|---|
-| Do any non-trivial task with rigor | [`/norb-mode`](../norb-mode/SKILL.md) |
-| Check that the agent understood their goal and the problem before it starts | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
-| Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/sharpen`](../sharpen/SKILL.md) |
-| Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/reframe`](../reframe/SKILL.md) |
-| Know how code works now, or where new code should live | [`/how`](../how/SKILL.md) |
-| Know why code is shaped this way, or where a number came from | [`/why`](../why/SKILL.md) |
-| Understand a change or subsystem, explained plainly | [`/teach`](../teach/SKILL.md) |
-| Catch up on their own recent work on a topic | [`/recall`](../recall/SKILL.md) |
-| Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/ketchup`](../ketchup/SKILL.md) |
-| Catch up like `/ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`/ketchup-video`](../ketchup-video/SKILL.md) |
-| Know what a small diff could break outside itself | [`/blast-radius`](../blast-radius/SKILL.md) |
-| Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
-| Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as cloud agents | [`/swarm`](../swarm/SKILL.md) |
-| Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
-| Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
-| Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
-| Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
-| Clean AI tells out of prose | [`/unslop`](../unslop/SKILL.md) |
-| Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/technical-writing`](../technical-writing/SKILL.md) |
-| Give agents a scripted way to drive the app and prove behavior | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
-| Bring a verification skill and its feature map back in line with the app | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
-| Formally verify a race, invariant, or other property that tests rarely reach | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
-| Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
-| Show a TLA+ model or a Lean 4 proof as Mermaid charts, with the shortest path to each rule break or unproven gap | [`/statechart`](../statechart/SKILL.md) |
-| Vet a performance number before reporting or acting on it | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
-| Run a large or cross-cutting change, or one to review after stepping away | [`/figure-it-out`](../figure-it-out/SKILL.md) |
-| Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
-| Pick a model for each role and a reasoning budget | [`/setup-nstack`](../setup-nstack/SKILL.md) |
-| Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
-| Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
-| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |
-| Find their way around nstack | `/norb-help` |
-
-If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
-
-Close calls:
-
-- `/how` explains what the code does. `/why` explains the reasons. `/teach` runs one or both and explains the result plainly.
-- `/arena` gives every worker the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
-- `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
-- `/recall` rebuilds context across recent chats. `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
-- `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
-- `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
-
-Not in nstack:
-
-- `/loop` and `/create-skill` are Cursor built-ins.
-- nstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
-
-## Playbooks and principles
-
-Playbooks are step lists inside `/norb-mode`, not skills, so they have no slash command. Inside `/norb-mode`, describing the task picks one, and these phrases name one directly:
-
-- "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
-- "land the stack" runs Shipping.
-- "take over this branch" runs Session pickup.
-- "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
-- "run the eval playbook" runs Eval.
-
-Without `/norb-mode`, a phrase such as "babysit this pr" can start Cursor's own skill for the same job instead. The Playbooks section of [`norb-mode`](../norb-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
-
-nstack has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking `/norb-mode` for a plan runs the [Multi-phase plan playbook](../norb-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
-
-Principles are one-rule skills that `/norb-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
-
-## Fix a run that went wrong
-
-| Symptom | Fix |
-|---|---|
-| The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `/norb-mode`. |
-| A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | The rule from `/setup-nstack` applies to new chats. Start one. |
-| Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only `/setup-nstack` loads from the user's words. The others load when the user types them or when `/norb-mode` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
-| An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
-| The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
-
-For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.
-
-## Make nstack my own
-
-- [`/reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
-- `/norb-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
-- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
-
-[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
+- `/teach` explains a codebase or system plainly in one session. `/tutor` runs a multi-session workspace with HTML lessons and quizzes.
+- `/statechart` checks TLA+ and Lean 4 formal models. External `state-machine` renders React or web component UI states (`loading`, `empty`, `error`) in a browser.
+- `/reflect` edits agent skills. `/correct` encodes code architecture, type, lint, or test guardrails. External `learn-taste` curates project `DESIGN.md` rules.
+- `playbooks/prototype.md` handles empirical forks and logic demos (`references/logic-prototype.md`). External `emil-prototype` explores interactive UI motion variants; `variant` explores in-page layout and typography variants.
+- External `build-design` builds new UI from Figma or images onto existing tokens. `playbooks/visual-parity.md` enforces zero-pixel-diff code-to-code migration.
 
 ## Reply
 
-Lead with the answer. Give at most one example prompt in a code block, adapted from [`references/recipes.md`](references/recipes.md) when one fits, then the link to that file. Keep it short unless the user asked for the whole map.
+Lead with the direct pick, give at most one example prompt adapted from [`references/recipes.md`](references/recipes.md) if useful, and keep it concise.
