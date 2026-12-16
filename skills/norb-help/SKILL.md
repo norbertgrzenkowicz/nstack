@@ -42,7 +42,7 @@ Read docs directly from `$NSTACK_DIR/` (`$NSTACK_DIR/README.md`, `$NSTACK_DIR/do
 ### Writing articles and docs
 - Playbook via `/norb-mode`: `writing-article`.
 - Explore and shape drafts: [`/writing-fragments`](../writing-fragments/SKILL.md) (raw explore), [`/writing-beats`](../writing-beats/SKILL.md) (narrative prerequisite tracking), [`/writing-shape`](../writing-shape/SKILL.md) (paragraph cut tests).
-- Polish and docs sites: [`/naturalna-polszczyzna`](../naturalna-polszczyzna/SKILL.md) for natural Polish prose, [`/unslop`](../unslop/SKILL.md), [`/technical-writing`](../technical-writing/SKILL.md), [`/perfect-docs`](../perfect-docs/SKILL.md).
+- Polish and docs sites: [`/naturalna-polszczyzna`](../naturalna-polszczyzna/SKILL.md) for natural Polish writing, editing, localization, and AI-pattern cleanup, [`/unslop`](../unslop/SKILL.md), [`/technical-writing`](../technical-writing/SKILL.md), [`/perfect-docs`](../perfect-docs/SKILL.md).
 - User-configured vault and doc tools (`packs.json`): `obsidian-cli`, `obsidian-markdown`, `defuddle` (optional `obsidian-bases`, `json-canvas`, `obsidian-headless`, `knap`).
 
 ### Video and YouTube

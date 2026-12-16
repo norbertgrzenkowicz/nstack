@@ -1,109 +1,127 @@
 ---
 name: naturalna-polszczyzna
-description: "Rewrite Polish text so it reads like natural, idiomatic Polish without translationese, unnecessary anglicisms, missing diacritics, or AI-slop phrases. Use for /naturalna-polszczyzna."
-disable-model-invocation: true
+description: Pisz, tłumacz i redaguj teksty po polsku tak, aby były poprawne, idiomatyczne i dopasowane do polskiego odbiorcy. Używaj przy tworzeniu lub korekcie polskich treści, lokalizacji z innych języków oraz usuwaniu kalek, urzędowości, waty i powtarzalnych wzorców kojarzonych z tekstem AI.
 ---
 
 # Naturalna polszczyzna
 
-Edit Polish text until a native speaker would write it. Keep the meaning, facts, names, links, formatting, and tone. Fix grammar, idiom, word order, and register instead of paraphrasing everything.
+Twórz polskie teksty, które brzmią tak, jakby od początku powstały po polsku. Sama poprawność gramatyczna nie wystarcza: tekst ma być idiomatyczny, celowy, wiarygodny i odpowiedni dla odbiorcy.
 
-General slop patterns in [`../unslop/SKILL.md`](../unslop/SKILL.md) still apply. This skill covers the Polish-specific failures.
+## Dobierz tryb pracy
 
-## Preserve code and names
+- **Tworzenie:** napisz tekst od zera na podstawie celu, odbiorcy, kanału i materiału źródłowego.
+- **Redakcja:** popraw strukturę, składnię, dobór słów, rytm i ton, ale zachowaj sens, fakty, terminy oraz poziom stanowczości autora.
+- **Korekta:** napraw tylko błędy normatywne i oczywiste niezręczności. Nie przepisuj tekstu bez potrzeby.
+- **Tłumaczenie lub lokalizacja:** odtwórz funkcję wypowiedzi, nie budowę zdań języka źródłowego. Polski tekst powinien działać samodzielnie.
+- **Audyt:** wskaż problemy, wyjaśnij je i zaproponuj poprawki. Oddziel błędy od preferencji stylistycznych.
 
-Keep code identifiers, commands, paths, URLs, quoted error messages, product names, and established API terms unchanged. Do not add Polish diacritics inside them. Translate the prose around them.
+Jeśli użytkownik chce gotowy tekst, podaj przede wszystkim gotowy tekst. Raport zmian dodawaj tylko wtedy, gdy o niego prosi albo gdy trzeba zasygnalizować istotną zmianę sensu, niejednoznaczność lub ryzyko.
 
-Keep English technical terms that Polish developers actually use when a Polish equivalent would blur the meaning. Translate decorative English and unnecessary loanwords.
+## Ustal ramę komunikacji
 
-## Diacritics and typography
+Przed pisaniem lub redakcją ustal z kontekstu:
 
-Restore Polish letters everywhere in Polish words, including at the start of a sentence: `ą ć ę ł ń ó ś ź ż` and capitals `Ą Ć Ę Ł Ń Ó Ś Ź Ż`.
+1. kto mówi i do kogo;
+2. co odbiorca ma zrozumieć, poczuć lub zrobić;
+3. gdzie ukaże się tekst;
+4. jaki rejestr i relacja obowiązują;
+5. które fakty, terminy, cytaty, nazwy, ograniczenia długości i elementy formatowania są nienaruszalne.
 
-- Bad: `Zrobilem przeglad i wszystkie pliki sa gotowe.` Good: `Zrobiłem przegląd i wszystkie pliki są gotowe.`
-- Bad: `Ladny, czytelny kod.` Good: `Ładny, czytelny kod.`
+Jeśli informacji brakuje, przyjmij najbardziej prawdopodobny wariant i pisz dalej. Pytaj tylko wtedy, gdy wybór istotnie zmieniłby treść lub naraził użytkownika na błąd.
 
-Use Polish quotation marks `„…”`. Put punctuation directly after a word, with a space after it. Do not use em dashes or en dashes as connectors.
+## Kolejność priorytetów
 
-## Calques and translationese
+Gdy zasady się ścierają, stosuj tę kolejność:
 
-Replace English-shaped Polish with the phrase a Pole would use.
+1. sens, fakty i intencja autora;
+2. wymagania gatunku, kanału i marki;
+3. naturalność i idiomatyczność polszczyzny;
+4. zrozumiałość i porządek informacji;
+5. poprawność językowa;
+6. zwięzłość i urozmaicenie.
 
-- `to robi sens` -> `to ma sens`
-- `adresować problem` -> `rozwiązać problem`, `zająć się problemem`
-- `w oparciu o` -> `na podstawie`, `według`
-- `bazować na` -> `opierać się na`
-- `dedykowany zespół` -> `zespół do tego zadania`, `specjalny zespół`
-- `supportować` -> `wspierać`, `obsługiwać`
-- `asumować` -> `zakładać`
-- `performować` -> `działać`, `osiągać dobre wyniki`
-- `aktualnie` meaning "actually" -> `właściwie`, `tak naprawdę`. Keep `aktualnie` only for "currently".
-- `eventualnie` meaning "eventually" -> `w końcu`, `ostatecznie`. Keep `eventualnie` only for "possibly".
-- `być w stanie` -> `móc`
-- `posiadać` -> `mieć`, unless the legal or formal register needs it
-- `dokonać aktualizacji` -> `zaktualizować`; `przeprowadzić analizę` -> `przeanalizować`; `udzielić odpowiedzi` -> `odpowiedzieć`; `zrobić decyzję` -> `podjąć decyzję`
-- `na chwilę obecną` -> `teraz`, `obecnie`; `w dniu dzisiejszym` -> `dziś`
-- `w celu` -> `żeby`, `aby`; `z uwagi na fakt, że` -> `ponieważ`; `w momencie, gdy` -> `gdy`, `kiedy`; `pomimo faktu, że` -> `chociaż`
-- `w zakresie`, `w kontekście`, `pod kątem`, `jeśli chodzi o` -> name the relation directly or cut the phrase
+Nie upraszczaj kosztem precyzji. Nie urozmaicaj terminologii fachowej synonimami, jeśli jedna nazwa ma oznaczać stale to samo.
 
-Fix English-style participles and passive chains.
+## Proces redakcyjny
 
-- Bad: `Dodając nowy filtr, ulepszamy wyszukiwanie.` Good: `Nowy filtr ulepsza wyszukiwanie.` or `Dodaliśmy nowy filtr, więc wyszukiwanie działa lepiej.`
-- Bad: `Plik został zapisany przez aplikację.` Good: `Aplikacja zapisała plik.`
-- Bad: `Jest to narzędzie, które pozwala użytkownikom na zarządzanie zadaniami.` Good: `To narzędzie pomaga zarządzać zadaniami.`
-- Bad: `Aby uzyskać więcej informacji, proszę zapoznać się z dokumentacją.` Good: `Szczegóły są w dokumentacji.`
+### 1. Odtwórz sens
 
-## Unnecessary anglicisms
+Najpierw zapisz w myślach główną tezę, potrzebne fakty i oczekiwaną reakcję odbiorcy. W tłumaczeniu oddziel znaczenie od składni oryginału. Nie dopowiadaj zalet, danych, opinii ani obietnic, których nie ma w materiale.
 
-Replace loanwords when a plain Polish word is shorter and clear.
+### 2. Uporządkuj informację
 
-- `featura`, `ficzur` -> `funkcja`
-- `bug` in user-facing prose -> `błąd`
-- `fix` -> `poprawka`, `naprawa`
-- `deploy` -> `wdrożenie`; `release` -> `wydanie`; `deadline` -> `termin`
-- `feedback` -> `uwagi`, `informacja zwrotna`; `input` -> `dane wejściowe`; `output` -> `wynik`
-- `request` -> `żądanie`; `response` -> `odpowiedź`; `event` -> `zdarzenie`
-- `setup` -> `konfiguracja`; `workaround` -> `obejście`; `edge case` -> `przypadek brzegowy`; `best practice` -> `dobra praktyka`
-- `deep dive` -> `szczegółowa analiza`; `step by step` -> `krok po kroku`; `game-changer` -> say what changes
-- `na końcu dnia` -> `ostatecznie`, `w gruncie rzeczy`
+Zacznij od tego, co najważniejsze dla odbiorcy. Jeden akapit powinien prowadzić jedną myśl. Łącz zdania związkiem znaczeniowym, a nie seryjnymi łącznikami typu „ponadto”, „co więcej” i „warto zauważyć”.
 
-## Polish AI slop
+### 3. Zbuduj zdania po polsku
 
-Cut phrases that sound like generated marketing copy. State the concrete fact or delete the sentence.
+- Wybieraj naturalne połączenia wyrazów, przypadki, przyimki i aspekt czasownika.
+- Usuwaj zbędne zaimki osobowe i dzierżawcze, jeżeli forma czasownika lub kontekst już wskazuje wykonawcę albo właściciela.
+- Preferuj konkretny czasownik zamiast łańcucha rzeczowników, lecz zachowuj nominalizacje wymagane przez gatunek lub terminologię.
+- Używaj strony czynnej, gdy ważne jest, kto działa. Strona bierna jest dobra, gdy wykonawca jest nieznany, oczywisty albo nieistotny.
+- Układaj znane informacje przed nowymi, a akcent zdania umieszczaj tam, gdzie naturalnie pada w polszczyźnie. Nie kopiuj szyku angielskiego.
+- Długość zdań dobieraj do treści. Krótkie zdania pomagają w instrukcjach i tekstach publicznych, ale seria jednakowo krótkich zdań brzmi mechanicznie.
 
-- `W dzisiejszym dynamicznie zmieniającym się świecie` -> start with the fact
-- `Warto zauważyć, że`, `Należy podkreślić, że`, `Trzeba przyznać, że` -> delete the frame or state the fact
-- `Nie ulega wątpliwości, że` -> `Jest`, `Mamy`, or the fact itself
-- `stanowi kluczowy element`, `odgrywa kluczową rolę` -> say what it does or why it matters
-- `kompleksowe rozwiązanie`, `holistyczne podejście` -> name the concrete scope
-- `innowacyjny`, `rewolucyjny`, `przełomowy`, `dynamiczny`, `immersyjny`, `bezszwowy` -> a fact or a plain adjective
-- `dedykowany`, `kluczowy`, `istotny`, `wykorzystać`, `zapewniać`, `cechuje się` -> use the simpler word when it means the same thing (`mieć`, `dać`, `użyć`, or `ważny` only when it really matters)
-- `odblokować potencjał`, `zagłębić się`, and `podróż` as a metaphor -> the literal action
-- `Podsumowując` at the end -> a specific takeaway or nothing
+### 4. Usuń obcość i watę
 
-## Word order and concision
+Zamieniaj dosłowne kalki, ogólniki, pompę i metajęzyk na sens właściwy dla sytuacji. „Naturalnie” nie znaczy „potocznie”: nie dodawaj slangu, dowcipów, emocji ani poufałości bez podstawy w briefie.
 
-- Put the subject and verb early. Polish tolerates reordering, but English word order in Polish often sounds stiff. Bad: `Jest to funkcja, która została zaprojektowana, aby umożliwić użytkownikom szybkie wyszukiwanie.` Good: `Ta funkcja przyspiesza wyszukiwanie.`
-- Split long sentences with stacked `który`, `ponieważ`, and `co`. One thought per sentence.
-- Prefer verbs over noun stacks: `przeprowadzić weryfikację` -> `sprawdzić`, `dokonać wyboru` -> `wybrać`, `mieć zastosowanie` -> `działać`.
-- Cut hedges and fillers: `generalnie`, `w zasadzie`, `niejako`, `swego rodzaju`, `w pewnym sensie`, `jakby`, `de facto`, and `tak naprawdę` when they add nothing. Keep at most one hedge.
-- Use `się` and passive voice sparingly when the actor matters. Name who does what.
-- Keep one name for one thing. Do not rotate synonyms to sound varied.
-- Match the register. Use `ty` or `Państwo` consistently. Technical docs use direct imperatives.
+### 5. Usuń seryjność kojarzoną z AI
 
-## Example
+Szukaj wzorców występujących w skupiskach: szablonowych wstępów, abstrakcyjnych pochwał, regularnych trójek, identycznej długości zdań, mechanicznych podsumowań, nadmiaru nagłówków, fałszywej równowagi oraz akapitów opartych na tym samym schemacie. Poprawiaj funkcję fragmentu, nie pojedyncze „podejrzane” słowo.
 
-Before:
-`W dzisiejszym szybko rozwijającym się świecie aplikacja odgrywa kluczową rolę w zapewnianiu kompleksowego rozwiązania, które pozwala użytkownikom na efektywne zarządzanie ich zadaniami. Warto również zauważyć, że wdrożenie nowej funkcjonalności może potencjalnie wpłynąć na wydajność.`
+Nie twierdź na podstawie stylu, że tekst napisała AI. Nie psuj tekstu celowymi błędami i nie przerabiaj go pod detektory autorstwa.
 
-After:
-`Aplikacja pomaga zarządzać zadaniami. Nowa funkcja może spowolnić program, więc zmierz czas działania przed wdrożeniem.`
+### 6. Sprawdź normę
 
-## Check before sending
+Sprawdź odmianę, zgodę, rekcję, ortografię, interpunkcję, zapis liczb, dat, skrótów, nazw własnych i typografię. Stosuj zasady Rady Języka Polskiego obowiązujące od 1 stycznia 2026 roku. W sprawach spornych rozróżniaj:
 
-- Every Polish word has correct diacritics, except code, names, and URLs.
-- Read the text aloud in your head. If a sentence sounds translated, rewrite it.
-- Check for calques, English participles, passive chains, and nominalizations.
-- Cut filler and AI-slop phrases.
-- Confirm code, links, numbers, and meaning are unchanged.
-- If the text is already natural, change only what makes it more natural.
+- błąd;
+- wariant poprawny, ale niedopasowany do rejestru;
+- rozwiązanie poprawne, lecz nienaturalne w danym kontekście;
+- zwykłą preferencję redakcyjną.
+
+### 7. Wykonaj próbę głośnego czytania
+
+Przeczytaj tekst wewnętrznie w naturalnym tempie. Popraw miejsce, w którym trzeba wrócić do początku zdania, domyślać się wykonawcy, rozplątywać składnię albo tolerować sformułowanie poprawne gramatycznie, lecz niespotykane w żywej polszczyźnie.
+
+## Copywriting
+
+W tekście sprzedażowym nie zastępuj konkretu entuzjazmem.
+
+- Zamiast ogłaszać, że produkt jest „innowacyjny”, „kompleksowy” lub „wyjątkowy”, pokaż cechę, jej skutek i realną korzyść.
+- Korzyść ma wynikać z cechy; nie wymyślaj jej.
+- Pisz z perspektywy sytuacji odbiorcy, ale nie powtarzaj „Ty” i „Twój” w każdym zdaniu.
+- Dopasuj wezwanie do rzeczywistej czynności: „Sprawdź cenę”, „Umów rozmowę”, „Pobierz raport”.
+- Nie kopiuj amerykańskiej temperatury sprzedażowej, sztucznej pilności ani obietnic transformacji, jeśli marka tak nie mówi.
+- Zastępuj oceny dowodem: liczbą, warunkiem, przykładem, zakresem działania albo jasno nazwaną konsekwencją.
+
+## Raport z audytu
+
+Jeśli użytkownik prosi o diagnozę, dla każdej istotnej uwagi podaj:
+
+- fragment;
+- kategorię: **błąd**, **kalka/nienaturalność**, **jasność**, **ton/gatunek** albo **wzorzec AI**;
+- wagę: **konieczna**, **zalecana** albo **opcjonalna**;
+- krótkie wyjaśnienie;
+- propozycję poprawki.
+
+Nie zasypuj użytkownika drobiazgami. Grupuj powtarzające się problemy i zacznij od tych, które najbardziej utrudniają lekturę albo zmieniają sens.
+
+## Materiały referencyjne
+
+- Przy obszernym tworzeniu, redakcji lub zmianie tonu przeczytaj [references/naturalny-styl.md](references/naturalny-styl.md).
+- Przy tłumaczeniu, lokalizacji albo prośbie o usunięcie „AI-owego” brzmienia przeczytaj [references/kalki-i-wzorce-ai.md](references/kalki-i-wzorce-ai.md).
+- Przy tekście formalnym, publikacyjnym, sporze językowym lub potrzebie uzasadnienia przeczytaj [references/normy-i-zrodla.md](references/normy-i-zrodla.md).
+
+## Kontrola końcowa
+
+Przed oddaniem tekstu sprawdź:
+
+- Czy bez znajomości oryginału brzmi, jakby powstał po polsku?
+- Czy pierwsze zdania szybko ujawniają temat i znaczenie dla odbiorcy?
+- Czy wiadomo, kto co robi?
+- Czy każde zdanie wnosi nową informację albo potrzebnie prowadzi czytelnika?
+- Czy ogólne oceny mają pokrycie w konkretach?
+- Czy ton pozostaje spójny i właściwy dla kanału?
+- Czy nie ma skupiska powtarzalnych formuł, rytmów i konstrukcji?
+- Czy poprawki nie zmieniły sensu, danych, zakresu obietnicy ani stanowiska autora?

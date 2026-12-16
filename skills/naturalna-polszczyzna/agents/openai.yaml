@@ -1,0 +1,4 @@
+interface:
+  display_name: "Naturalna polszczyzna"
+  short_description: "Naturalne polskie teksty bez kalk i waty"
+  default_prompt: "Użyj $naturalna-polszczyzna, aby zredagować ten tekst tak, by brzmiał naturalnie po polsku."

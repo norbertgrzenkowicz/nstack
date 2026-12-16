@@ -23,6 +23,12 @@
   - License: MIT License, Copyright (c) 2026 Matt Pocock
   - Adopted skills: `grilling`, `grill-me`, `grill-with-docs`, `domain-modeling`, `to-questionnaire`, `writing-fragments`, `writing-beats`, `writing-shape`, `perfect-docs`, `codebase-design`, `improve-codebase-architecture`, `writing-for-agents`, `wizard`, `tutor` (renamed from `teach`), plus merged ideas in `tdd`, `bug-fix.md`, `prototype.md`, `opening-a-pr.md`, `reflect`, `correct`, `pause-safely.md`, `bruhh`, and `norb-help`.
 
+- **naturalna-polszczyzna** by Norbert Grzenkowicz
+  - Repository: `https://github.com/norbertgrzenkowicz/naturalna-polszczyzna`
+  - Upstream commit: `94cddaac7068e9e3d8154ab0f04a62789b44d78f` (`main`)
+  - License: MIT License, Copyright (c) 2026 Norbert Grzenkowicz
+  - Adopted skill: `skills/naturalna-polszczyzna/SKILL.md`, `skills/naturalna-polszczyzna/references/`, and `skills/naturalna-polszczyzna/agents/openai.yaml`
+
 ## Referenced external MIT packs (configured via `packs.json`, not vendored)
 
 - **emilkowalski/skills** by Emil Kowalski (`https://github.com/emilkowalski/skills`, pinned `8660ace`, MIT)
