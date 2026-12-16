@@ -130,7 +130,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [Marketing and growth campaign](./skills/norb-mode/playbooks/marketing-campaign.md)
 - [Venture bet](./skills/norb-mode/playbooks/venture-bet.md)
 
-## Skills (75 total, 49 commands and 26 principles)
+## Skills (76 total, 50 commands and 26 principles)
 
 ### Core workflow, alignment, and meta (20)
 - [`norb-mode`](./skills/norb-mode/SKILL.md)
@@ -176,7 +176,8 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`statechart`](./skills/statechart/SKILL.md)
 - [`wizard`](./skills/wizard/SKILL.md)
 
-### Writing, documentation, and learning (9)
+### Writing, documentation, and learning (10)
+- [`naturalna-polszczyzna`](./skills/naturalna-polszczyzna/SKILL.md)
 - [`unslop`](./skills/unslop/SKILL.md)
 - [`technical-writing`](./skills/technical-writing/SKILL.md)
 - [`writing-fragments`](./skills/writing-fragments/SKILL.md)

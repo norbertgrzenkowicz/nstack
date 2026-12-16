@@ -65,6 +65,8 @@ Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions,
 
 [`/technical-writing`](../../skills/technical-writing/SKILL.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
 
+For Polish prose, [`/naturalna-polszczyzna`](../../skills/naturalna-polszczyzna/SKILL.md) removes translationese, unnecessary anglicisms, missing diacritics, and Polish AI-slop phrases while keeping the author's meaning.
+
 ## Test a skill change blind
 
 A skill edit affects every future session, so test it like the experiment it is. The same goes for adopting someone else's skill. Check that it makes the agent better on your work before you keep it.
