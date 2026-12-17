@@ -130,7 +130,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [Marketing and growth campaign](./skills/norb-mode/playbooks/marketing-campaign.md)
 - [Venture bet](./skills/norb-mode/playbooks/venture-bet.md)
 
-## Skills (76 total, 50 commands and 26 principles)
+## Skills (77 total, 51 commands and 26 principles)
 
 ### Core workflow, alignment, and meta (20)
 - [`norb-mode`](./skills/norb-mode/SKILL.md)
@@ -176,7 +176,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`statechart`](./skills/statechart/SKILL.md)
 - [`wizard`](./skills/wizard/SKILL.md)
 
-### Writing, documentation, and learning (10)
+### Writing, documentation, and learning (11)
 - [`naturalna-polszczyzna`](./skills/naturalna-polszczyzna/SKILL.md)
 - [`unslop`](./skills/unslop/SKILL.md)
 - [`technical-writing`](./skills/technical-writing/SKILL.md)
@@ -187,6 +187,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`writing-for-agents`](./skills/writing-for-agents/SKILL.md)
 - [`teach`](./skills/teach/SKILL.md)
 - [`tutor`](./skills/tutor/SKILL.md)
+- [`socratic-tutor`](./skills/socratic-tutor/SKILL.md)
 
 ### Principles (26)
 - [`principle-attack-the-premise`](./skills/principle-attack-the-premise/SKILL.md)

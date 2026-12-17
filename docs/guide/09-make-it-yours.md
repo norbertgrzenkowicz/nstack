@@ -67,6 +67,8 @@ Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions,
 
 For Polish prose, [`/naturalna-polszczyzna`](../../skills/naturalna-polszczyzna/SKILL.md) covers writing, editing, proofreading, localization, and audits, with reference files for calques, AI-pattern cleanup, natural style, and Polish language norms.
 
+To be taught or drilled to mastery through Socratic questioning, [`/socratic-tutor`](../../skills/socratic-tutor/SKILL.md) runs a diagnostic placement, a skill map with levels 0 to 5, spaced review, and a final assessment.
+
 ## Test a skill change blind
 
 A skill edit affects every future session, so test it like the experiment it is. The same goes for adopting someone else's skill. Check that it makes the agent better on your work before you keep it.

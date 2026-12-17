@@ -30,7 +30,7 @@ Read docs directly from `$NSTACK_DIR/` (`$NSTACK_DIR/README.md`, `$NSTACK_DIR/do
 - Parallel exploration, bakeoffs, or adversarial checks: [`/arena`](../arena/SKILL.md), [`/swarm`](../swarm/SKILL.md), [`/interrogate`](../interrogate/SKILL.md).
 - Catch up, recall context, compress replies, or log unattended work: [`/ketchup`](../ketchup/SKILL.md), [`/ketchup-video`](../ketchup-video/SKILL.md), [`/recall`](../recall/SKILL.md), [`/bruhh`](../bruhh/SKILL.md), [`/show-me-your-work`](../show-me-your-work/SKILL.md).
 - Improve skills, repo guardrails, or prune agent prose: [`/reflect`](../reflect/SKILL.md), [`/correct`](../correct/SKILL.md), [`/no-prose`](../no-prose/SKILL.md), [`/writing-for-agents`](../writing-for-agents/SKILL.md), [`/setup-nstack`](../setup-nstack/SKILL.md).
-- Learn a new skill over multiple sessions: [`/tutor`](../tutor/SKILL.md) (stateful HTML lessons and quizzes). Explain one codebase or system plainly in one session: [`/teach`](../teach/SKILL.md).
+- Be taught or drilled to mastery with Socratic questioning: [`/socratic-tutor`](../socratic-tutor/SKILL.md) (diagnostic placement, skill map, spaced review, final assessment). Learn a new skill over multiple sessions: [`/tutor`](../tutor/SKILL.md) (stateful HTML lessons and quizzes). Explain one codebase or system plainly in one session: [`/teach`](../teach/SKILL.md).
 
 ### Engineering and release engineering
 - Understand code or history: [`/how`](../how/SKILL.md), [`/why`](../why/SKILL.md), [`/blast-radius`](../blast-radius/SKILL.md).

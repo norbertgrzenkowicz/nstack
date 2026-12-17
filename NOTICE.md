@@ -29,6 +29,12 @@
   - License: MIT License, Copyright (c) 2026 Norbert Grzenkowicz
   - Adopted skill: `skills/naturalna-polszczyzna/SKILL.md`, `skills/naturalna-polszczyzna/references/`, and `skills/naturalna-polszczyzna/agents/openai.yaml`
 
+- **janestreet/agent_skills** by Jane Street Group, LLC
+  - Repository: `https://github.com/janestreet/agent_skills`
+  - Upstream commit: `45a7e47ad18b692e0df94df5619bc38b482f3d51` (`main`)
+  - License: MIT License, Copyright (c) 2026 Jane Street Group, LLC
+  - Adopted files: `skills/socratic-tutor/SKILL.md` and `skills/socratic-tutor/LICENSE.md`
+
 ## Referenced external MIT packs (configured via `packs.json`, not vendored)
 
 - **emilkowalski/skills** by Emil Kowalski (`https://github.com/emilkowalski/skills`, pinned `8660ace`, MIT)
