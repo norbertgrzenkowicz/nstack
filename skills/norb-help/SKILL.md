@@ -50,6 +50,7 @@ Read docs directly from `$NSTACK_DIR/` (`$NSTACK_DIR/README.md`, `$NSTACK_DIR/do
 - Project-local video or carousel pipelines (`packs.json`, user-configured, Tier 2) when installed, plus `teardown` for exploded technical diagrams and `synthetic-panel` for hook pre-screens.
 
 ### Design and UI craft
+- [`/ui-references`](../ui-references/SKILL.md) for product examples, web and iOS components, typography, and checks for generic UI.
 - Playbooks via `/norb-mode`: `design-ui` (guided by `../norb-mode/references/precedence.md`), `visual-parity` (code-to-code pixel diff), `prototype`.
 - External Emil Kowalski pack (`packs.json`): `emil-design-eng` (Tier 1), `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `choreograph`, `emil-prototype`, `find-animation-opportunities`, `fix-layout-shift`, `gestures`, `improve-animations`, `interrupt-ui`, `learn-taste`, `mobile-native`, `pick-ui-library`, `remove-animations`, `review-animations`, `write-swift`.
 - External Jakub Krehel pack (`packs.json`): `better-interface` (Tier 1), `better-accessibility`, `better-colors`, `better-layout`, `better-typography`, `better-ui`, `better-writing`, `interface-review`, `build-design`, `explain-interface`, `state-machine`, `teardown`, `variant`, `break`.

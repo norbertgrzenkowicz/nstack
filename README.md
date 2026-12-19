@@ -130,7 +130,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [Marketing and growth campaign](./skills/norb-mode/playbooks/marketing-campaign.md)
 - [Venture bet](./skills/norb-mode/playbooks/venture-bet.md)
 
-## Skills (77 total, 51 commands and 26 principles)
+## Skills (78 total, 52 commands and 26 principles)
 
 ### Core workflow, alignment, and meta (20)
 - [`norb-mode`](./skills/norb-mode/SKILL.md)
@@ -154,7 +154,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`show-me-your-work`](./skills/show-me-your-work/SKILL.md)
 - [`reflect`](./skills/reflect/SKILL.md)
 
-### Engineering, architecture, and formal verification (20)
+### Engineering, architecture, UI design, and formal verification (21)
 - [`how`](./skills/how/SKILL.md)
 - [`why`](./skills/why/SKILL.md)
 - [`architect`](./skills/architect/SKILL.md)
@@ -169,6 +169,7 @@ Playbooks live inside [`skills/norb-mode/playbooks/`](./skills/norb-mode/SKILL.m
 - [`no-prose`](./skills/no-prose/SKILL.md)
 - [`correct`](./skills/correct/SKILL.md)
 - [`typescript-best-practices`](./skills/typescript-best-practices/SKILL.md)
+- [`ui-references`](./skills/ui-references/SKILL.md)
 - [`create-verification-skill`](./skills/create-verification-skill/SKILL.md)
 - [`maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md)
 - [`create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md)
