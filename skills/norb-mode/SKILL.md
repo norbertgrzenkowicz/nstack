@@ -12,7 +12,7 @@ Invoke `/norb-mode` for non-trivial work that benefits from clear playbooks, pri
 
 Produce the smallest clean artifact that genuinely solves the operator's goal, backed by direct verification on the real output.
 
-- **Typography.** Never use San Francisco (SF Pro, SF UI or SF Compact) in generated designs. Avoid `system-ui`, `-apple-system` and `BlinkMacSystemFont` on Apple platforms. Choose an explicit alternative and verify the rendered font.
+- **Typography.** Prefer regular (400) for UI text and medium (500) for emphasis. Use bold sparingly, especially at small sizes. San Francisco and system fonts are welcome.
 - **Empirical forks.** When a question can be settled by running code, checking a file, or rendering a quick sketch, test it per `playbooks/prototype.md` instead of asking the operator to guess.
 - **Code shape.** Name the data shape and organizing structure (`principle-model-the-domain`) before writing logic. Reach for `architect` or `codebase-design` when work crosses module boundaries, `arena` when comparing competing designs, `swarm` for independent parallel slices, and `interrogate` when a design or diff is genuinely contested.
 - **Writing and public claims.** Clean prose with `unslop` and apply `technical-writing` to docs, RFCs, PR bodies, and commit messages. Use `naturalna-polszczyzna` for Polish prose. Ground every public claim, metric, or product promise in an owner-verified truth bank (`principle-truth-bank-only`, `references/claims-and-gates.md`).

@@ -29,7 +29,7 @@ Run the full suite before you finish any change.
 
 ## Rules
 
-- Never use San Francisco (SF Pro, SF UI or SF Compact) in generated designs. Avoid `system-ui`, `-apple-system` and `BlinkMacSystemFont` on Apple platforms. Choose an explicit alternative and verify the rendered font.
+- Prefer regular (400) for UI text and medium (500) for emphasis. Use bold sparingly, especially at small sizes. San Francisco and system fonts are welcome.
 - Keep `scripts/check-nstack.mjs` passing.
 - Keep external unverified or private packs out of git.
 - Keep every provider adapter in `docs/harness/` aligned with the others.
