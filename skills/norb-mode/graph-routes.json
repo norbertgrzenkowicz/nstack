@@ -16,7 +16,7 @@
   {"match":["refactor","refactoring","restructure"],"playbook":"refactoring","agent":["codebase-design"],"review":["blast-radius"]},
   {"match":["property tests","model tests","property based","tear"],"agent":["tear"],"test":["tear"]},
   {"match":["tdd","test driven","unit tests"],"agent":["tdd"],"test":["tdd"]},
-  {"match":["swift","swiftui","xcode","ios","macos","xcodeproj"],"agent":["write-swift"],"review":["write-swift"]},
+  {"match":["swift","swiftui","xcode","xcodeproj"],"agent":["write-swift"],"review":["write-swift"]},
   {"match":["typescript","tsconfig"],"agent":["typescript-best-practices"],"review":["typescript-best-practices"]},
   {"match":["figma","visual parity","match screenshot"],"playbook":"visual-parity","agent":["build-design"],"review":["interface-review"]},
   {"match":["accessibility","accessible","wcag","screen reader","a11y"],"playbook":"design-ui","agent":["better-accessibility"],"review":["better-accessibility"],"test":["better-accessibility"]},
