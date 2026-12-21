@@ -81,6 +81,8 @@ Write short, plain declarative sentences without em dashes, mid-sentence colons,
 
 ## Domains and playbooks
 
+When the operator asks to create or edit an nstack-graphs workflow, follow [the graph authoring guide](references/graphs.md). Route skills per step before saving. Creating a workflow does not start a run.
+
 Pick the playbook that matches the task and read `playbooks/<name>.md`. For cross-cutting or novel work no single playbook fits, use `../figure-it-out/SKILL.md`.
 
 | Domain | Playbooks (`playbooks/<name>.md`) |
