@@ -20,6 +20,10 @@ Use this map when running `nstack` skills inside Claude Code, one of the three p
 - Codex and Antigravity spawn primitives (`swarm`, `invoke_subagent`, `ext-model`) map back to the Claude Code `Agent` column.
 - `norb-agent`, `adversarial-reviewer`, and `comment-sicko` live in `~/.claude/agents/`.
 
+## Optional workflow dispatch
+
+With `nstack-graphs` connected, import the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) in `~/.claude/CLAUDE.md` using `@` and its absolute path, or use the [shared rules setup](../../skills/norb-mode/references/graphs.md).
+
 ## Paths
 
 - Managed skills directory `~/.claude/skills/`, with project-local skills in `.claude/skills/` or `.agents/skills/`.

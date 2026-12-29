@@ -18,11 +18,11 @@ Use this map when running `nstack` skills inside opencode, one of the three prim
 - Manage Tier-2 suppression via `opencode.json` using `"permission": { "skill.<name>": "deny" }`, or keep only Tier-1 skill links in `~/.config/opencode/skills/` through the `tier1-only-symlink` exposure mode. Read Tier-2 skills directly by path when a playbook needs them.
 - Keep `<state-dir>/nstack-models.md` in `instructions`. Load the full `norb-mode/SKILL.md` only on request.
 
-## Optional workflow routing
+## Optional workflow dispatch
 
-With the `nstack-graphs` MCP server connected, append the absolute path to [opencode-routing.md](../../skills/norb-mode/references/opencode-routing.md) to the global [instructions array](https://opencode.ai/docs/instructions) in `~/.config/opencode/opencode.json(c)`. This gives the model routing guidance on every turn. It does not install a background monitor.
+With the `nstack-graphs` MCP server connected, append the absolute path to [graph-dispatch.md](../../skills/norb-mode/references/graph-dispatch.md) to the global [instructions array](https://opencode.ai/docs/instructions) in `~/.config/opencode/opencode.json(c)`. Existing configurations that point at [opencode-routing.md](../../skills/norb-mode/references/opencode-routing.md) keep working through the same shared policy. This gives the model dispatch guidance on every turn without installing a background monitor.
 
-“Review the checkout layout” uses a skill. “Rework checkout for mobile and verify the result visually” can start **UI craft pass**. Say “do it here” to skip workflows. Ask for progress in the same chat using the [run details](../../skills/norb-mode/references/graphs.md).
+In Code Mode use `tools["nstack-graphs"]` for the MCP calls in the [workflow guide](../../skills/norb-mode/references/graphs.md).
 
 ## Commands
 

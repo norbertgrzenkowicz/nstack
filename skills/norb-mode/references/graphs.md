@@ -1,8 +1,16 @@
 # Workflows with nstack-graphs
 
+## Enable dispatch outside `/norb-mode`
+
+Connect the `nstack-graphs` MCP server. Add this instruction to `~/.config/nstack/global-rules.md`, replacing the path with the absolute path on this machine.
+
+> In the main chat, before substantial work or an explicit workflow request, read and follow `/path/to/nstack/skills/norb-mode/references/graph-dispatch.md`. Keep small tasks and investigations direct. Honor "no graph" and "do it here". Workers never start workflows.
+
+Run `node scripts/nstack-sync.mjs apply` to update managed Claude Code, OpenCode and Codex instructions. Check for warnings about unmanaged files. This is model guidance. It runs only in a chat that loads the rule. For example, a checkout critique stays direct. A mobile checkout redesign with before and after captures can launch **UI craft pass**.
+
 ## Run a saved workflow
 
-Follow the [OpenCode routing instructions](opencode-routing.md) for selection, launch and status. Other harnesses can use the same MCP calls when asked to run a graph. If the server rejects a stale version, read and check the new graph and preview again. Never drop the version check.
+Follow the [shared dispatch policy](graph-dispatch.md) for selection, launch and status on every provider.
 
 Check `steps` against `graph.nodes` for waiting approvals and manual handoffs. `runNumber` is local to the graph. Use the run's `id` for `actions`, not the graph ID or number. MCP cannot list runs. If a launch might have succeeded but you lack its ID, check the web UI or ask for the ID before doing more work. A passed run can leave changes on isolated branches. Report the branch and verification evidence without claiming a merge.
 

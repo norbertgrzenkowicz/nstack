@@ -26,6 +26,10 @@ Use this map when running `nstack` skills inside OpenAI Codex. Read it once per 
 - `~/.codex/config.toml` holds Codex CLI settings such as model choice, project trust, and approval policy. Keep skill discovery paths out of it because Codex reads the skill directories directly.
 - Link `~/.codex/nstack-models.md` to `<state-dir>/nstack-models.md` so every Codex session reads the same spawn table.
 
+## Optional workflow dispatch
+
+With `nstack-graphs` connected, load the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) through [shared rules](../../skills/norb-mode/references/graphs.md). Edit `<state-dir>/global-rules.md` and sync. The next sync overwrites edits to a generated `~/.codex/AGENTS.md`.
+
 ## Commands
 
 - `codex` starts an interactive session.

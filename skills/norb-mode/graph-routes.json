@@ -20,7 +20,7 @@
   {"match":["typescript","tsconfig"],"agent":["typescript-best-practices"],"review":["typescript-best-practices"]},
   {"match":["figma","visual parity","match screenshot"],"playbook":"visual-parity","agent":["build-design"],"review":["interface-review"]},
   {"match":["accessibility","accessible","wcag","screen reader","a11y"],"playbook":"design-ui","agent":["better-accessibility"],"review":["better-accessibility"],"test":["better-accessibility"]},
-  {"match":["layout","spacing","alignment","responsive","rtl"],"playbook":"design-ui","agent":["better-layout"],"review":["better-layout"]},
+  {"match":["layout","spacing","button alignment","text alignment","pixel alignment","responsive","rtl"],"playbook":"design-ui","agent":["better-layout"],"review":["better-layout"]},
   {"match":["typography","font","type scale"],"playbook":"design-ui","agent":["better-typography"],"review":["better-typography"]},
   {"match":["color","colors","palette","contrast"],"playbook":"design-ui","agent":["better-colors"],"review":["better-colors"]},
   {"match":["gesture","gestures","swipe","drag and drop"],"playbook":"design-ui","agent":["gestures"],"review":["review-animations"]},

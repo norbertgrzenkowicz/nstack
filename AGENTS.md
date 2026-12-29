@@ -17,6 +17,12 @@ test workflows. It works with Claude Code, opencode, and Codex.
 
 Run these from the repository root.
 
+In a fresh checkout, run `bun install --frozen-lockfile` and
+`bun install --cwd skills/norb-mode/scripts --frozen-lockfile` first.
+For a read-only graph check, use `git clone --no-hardlinks . "$tmp"` with
+a fresh temporary directory. Verify the clone has the same HEAD, run both
+installs and the suite there, then remove the clone.
+
 ```bash
 node scripts/check-nstack.mjs
 bun run test:watch-pr

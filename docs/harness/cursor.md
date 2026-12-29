@@ -11,3 +11,7 @@ Cursor is an optional export target enabled via `nstack-sync --with-cursor`.
 - Shell bridge `ext-model` is unused inside Cursor when native model slugs are entitled.
 - Session transcripts live in `~/.cursor/projects/<slug>/agent-transcripts/` where `<slug>` strips the leading `/` and replaces `/` with `-`.
 - `norb-mode` stays opt-in via `/norb-mode` or a Custom Mode for non-trivial work.
+
+## Optional workflow dispatch
+
+With `nstack-graphs` connected, instruct Cursor in user or project rules to read and follow the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) by absolute path. See the [setup example](../../skills/norb-mode/references/graphs.md).

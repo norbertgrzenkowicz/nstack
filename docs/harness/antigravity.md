@@ -13,6 +13,10 @@ Use this map when running `nstack` skills inside Antigravity (`agy`). Antigravit
 | Drive live apps for proof | Project `verify-*` skills first, then `rex` and `rex-mcp` for terminals and TUIs, `terminal-browser` or Playwright for web UIs, and `hypruse` for Hyprland desktop GUIs. |
 | Schedule recurring wakes | `schedule` tool (`DurationSeconds` or `CronExpression`). |
 
+## Optional workflow dispatch
+
+With `nstack-graphs` connected, import the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) or [shared rules](../../skills/norb-mode/references/graphs.md) in `~/.gemini/AGENTS.md`.
+
 ## Subagents and models
 
 - Load role bindings from `<state-dir>/nstack-models.md`, imported in `~/.gemini/AGENTS.md`.

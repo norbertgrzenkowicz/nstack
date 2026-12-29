@@ -12,6 +12,8 @@ Invoke `/norb-mode` for non-trivial work that benefits from clear playbooks, pri
 
 Produce the smallest clean artifact that genuinely solves the operator's goal, backed by direct verification on the real output.
 
+In the main chat, apply the [workflow dispatch policy](references/graph-dispatch.md) before starting substantial work when `nstack-graphs` is connected. Route matching tasks automatically. Keep questions, investigations and small edits direct. Never launch from a worker, or when the operator says "no graph" or "do it here".
+
 - **Typography.** Prefer regular (400) for UI text and medium (500) for emphasis. Use bold sparingly, especially at small sizes. San Francisco and system fonts are welcome.
 - **Empirical forks.** When a question can be settled by running code, checking a file, or rendering a quick sketch, test it per `playbooks/prototype.md` instead of asking the operator to guess.
 - **Code shape.** Name the data shape and organizing structure (`principle-model-the-domain`) before writing logic. Reach for `architect` or `codebase-design` when work crosses module boundaries, `arena` when comparing competing designs, `swarm` for independent parallel slices, and `interrogate` when a design or diff is genuinely contested.
