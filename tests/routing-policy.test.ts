@@ -41,6 +41,9 @@ test("the initiating agent follows a run through correction, integration and del
   for (const term of [
     "Do not end the turn at launch",
     "follow({runId, after: cursor})",
+    "changes({runId, nodeId, attempt})",
+    "interrupted",
+    "Never resume a cancelled run",
     "same run",
     "attempt",
     "correction",
