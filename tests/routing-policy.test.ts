@@ -44,6 +44,7 @@ test("the initiating agent follows a run through correction, integration and del
     "changes({runId, nodeId, attempt})",
     "interrupted",
     "Never resume a cancelled run",
+    "at most two supervisor restarts",
     "same run",
     "attempt",
     "correction",
