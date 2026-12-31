@@ -34,3 +34,25 @@ test("machine alignment cannot trigger layout guidance through a bare keyword", 
   expect(terms).not.toContain("alignment");
   expect(terms).toContain("button alignment");
 });
+
+test("the initiating agent follows a run through correction, integration and delivery", () => {
+  const policy = read(`${refs}/graph-dispatch.md`);
+  expect(policy).not.toContain("ask for progress here");
+  for (const term of [
+    "Do not end the turn at launch",
+    "follow({runId, after: cursor})",
+    "same run",
+    "attempt",
+    "correction",
+    "Never approve",
+    "cancellation",
+    "original requester",
+    "integration",
+  ]) expect(policy).toContain(term);
+  expect(policy).toMatch(/timeout.*keep watching/i);
+  expect(policy).toMatch(/(?:retry|restart).*limit/i);
+  expect(policy).toMatch(/verify.*branch/i);
+  for (const provider of ["claude-code", "opencode", "codex", "antigravity", "cursor"]) {
+    expect(read(`docs/harness/${provider}.md`)).toContain("The initiating agent owns delivery");
+  }
+});

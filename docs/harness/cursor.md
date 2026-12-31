@@ -14,4 +14,6 @@ Cursor is an optional export target enabled via `nstack-sync --with-cursor`.
 
 ## Optional workflow dispatch
 
+The initiating agent owns delivery. Follow the run in the same conversation, resolve recoverable failures and return the verified result.
+
 With `nstack-graphs` connected, instruct Cursor in user or project rules to read and follow the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) by absolute path. See the [setup example](../../skills/norb-mode/references/graphs.md).

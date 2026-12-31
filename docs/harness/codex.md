@@ -28,6 +28,8 @@ Use this map when running `nstack` skills inside OpenAI Codex. Read it once per 
 
 ## Optional workflow dispatch
 
+The initiating agent owns delivery. Follow the run in the same conversation, resolve recoverable failures and return the verified result.
+
 With `nstack-graphs` connected, load the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) through [shared rules](../../skills/norb-mode/references/graphs.md). Edit `<state-dir>/global-rules.md` and sync. The next sync overwrites edits to a generated `~/.codex/AGENTS.md`.
 
 ## Commands

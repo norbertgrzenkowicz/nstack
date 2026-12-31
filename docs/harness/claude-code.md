@@ -22,6 +22,8 @@ Use this map when running `nstack` skills inside Claude Code, one of the three p
 
 ## Optional workflow dispatch
 
+The initiating agent owns delivery. Follow the run in the same conversation, resolve recoverable failures and return the verified result.
+
 With `nstack-graphs` connected, import the [shared policy](../../skills/norb-mode/references/graph-dispatch.md) in `~/.claude/CLAUDE.md` using `@` and its absolute path, or use the [shared rules setup](../../skills/norb-mode/references/graphs.md).
 
 ## Paths

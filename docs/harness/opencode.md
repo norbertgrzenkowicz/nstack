@@ -22,7 +22,7 @@ Use this map when running `nstack` skills inside opencode, one of the three prim
 
 With the `nstack-graphs` MCP server connected, append the absolute path to [graph-dispatch.md](../../skills/norb-mode/references/graph-dispatch.md) to the global [instructions array](https://opencode.ai/docs/instructions) in `~/.config/opencode/opencode.json(c)`. Existing configurations that point at [opencode-routing.md](../../skills/norb-mode/references/opencode-routing.md) keep working through the same shared policy. This gives the model dispatch guidance on every turn without installing a background monitor.
 
-In Code Mode use `tools["nstack-graphs"]` for the MCP calls in the [workflow guide](../../skills/norb-mode/references/graphs.md).
+In Code Mode use `tools["nstack-graphs"]` for the MCP calls in the [workflow guide](../../skills/norb-mode/references/graphs.md). The initiating agent owns delivery. Follow the run in the same conversation, resolve recoverable failures and return the verified result.
 
 ## Commands
 

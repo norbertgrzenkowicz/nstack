@@ -12,11 +12,15 @@ Run `node scripts/nstack-sync.mjs apply` to update managed Claude Code, OpenCode
 
 Follow the [shared dispatch policy](graph-dispatch.md) for selection, launch and status on every provider.
 
-Check `steps` against `graph.nodes` for waiting approvals and manual handoffs. `runNumber` is local to the graph. Use the run's `id` for `actions`, not the graph ID or number. MCP cannot list runs. If a launch might have succeeded but you lack its ID, check the web UI or ask for the ID before doing more work. A passed run can leave changes on isolated branches. Report the branch and verification evidence without claiming a merge.
+Use the run's `id` for `follow` and `actions`. `runNumber` is local to the graph. If launch might have succeeded but you lack its ID, check the web UI or recover the ID from the requester before doing more work. Keep the initiating conversation active through verification and delivery. A passed run can leave changes on isolated branches.
+
+For example, if verification and review both reject a patch, let both finish. Inspect the combined evidence and the next correction. If there is no configured loop, refresh `actions({runId})` and send `actions({runId, action: "restart", nodeId: "implement", attempt, output})` only when `implement` is the responsible agent and the affected branch is safe to repeat. Include exact failed checks and the expected outcome in `output`. Follow the same run again. Check `steps` against `graph.nodes` for manual handoffs and approvals.
 
 ## Author a workflow
 
 Use the nstack-graphs MCP tools. Start with the requested outcome, the evidence that proves it, and the dependencies between steps. Keep independent work parallel. Use `review` or `test` for independent checks and `approval` for a human decision.
+
+Route fixable test and review findings back to the responsible editing agent with bounded loop edges. Keep human decisions and external effects outside correction loops.
 
 1. For edits, call `read` and keep the version. Call `models` for available harnesses and aliases, then with a harness for model IDs and effort levels. Honor the operator's choices, including ordered backups.
 2. Set `norbMode` to `true` for a new workflow unless asked otherwise. Write a specific label and instruction for each step. Leave reusable steps on Auto. The runner reads [the routing table](../graph-routes.json) in order, preferring step matches over task and project context. Each row lists phrases, a playbook and skills by step kind. Respect [pack precedence](precedence.md).
